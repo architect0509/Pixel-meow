@@ -18,7 +18,10 @@ let gridWidth = 16;
       bucketTolerance: 0,
       eraserSize: 1,
       shapeType: 'rect',
-      shapeFill: false
+      shapeFill: false,
+      lightRadius: 6,
+      lightStrength: 80,
+      lightOnEmpty: false
     };
 
     let panX = 0, panY = 0;
@@ -78,6 +81,7 @@ let gridWidth = 16;
     const eraserBtn = document.getElementById('eraserBtn');
     const shapeBtn = document.getElementById('shapeBtn');
     const eyedropperBtn = document.getElementById('eyedropperBtn');
+    const lightBtn = document.getElementById('lightBtn');
     const handToolBtn = document.getElementById('handToolBtn');
     const selectToolBtn = document.getElementById('selectToolBtn');
     const moveToolBtn = document.getElementById('moveToolBtn');
@@ -1145,7 +1149,7 @@ let gridWidth = 16;
     function updateToolRibbon() {
       toolRibbonContent.innerHTML = '';
       
-      const drawingTools = ['pencil', 'line', 'bucket', 'shape', 'eyedropper'];
+      const drawingTools = ['pencil', 'line', 'bucket', 'shape', 'eyedropper', 'light'];
       if (drawingTools.includes(currentTool)) {
         colorRibbonGroup.style.display = 'flex';
       } else {
@@ -1207,6 +1211,49 @@ let gridWidth = 16;
         });
         document.getElementById('shapeFillCheck').addEventListener('change', (e) => {
           toolOptions.shapeFill = e.target.checked;
+        });
+      } else if (currentTool === 'light') {
+        toolRibbonTitle.innerText = '빛 옵션';
+        toolRibbonContent.innerHTML = `
+          <label class="drag-label" for="lightRadiusInput">반경:</label>
+          <input type="number" id="lightRadiusInput" value="${toolOptions.lightRadius}" min="1" max="64">
+          <div class="pencil-size-buttons">
+            <button class="size-quick-btn light-radius-btn" data-size="3">3</button>
+            <button class="size-quick-btn light-radius-btn" data-size="6">6</button>
+            <button class="size-quick-btn light-radius-btn" data-size="10">10</button>
+            <button class="size-quick-btn light-radius-btn" data-size="16">16</button>
+          </div>
+          <label class="drag-label" for="lightStrengthInput" style="margin-left:6px;">세기:</label>
+          <input type="number" id="lightStrengthInput" value="${toolOptions.lightStrength}" min="1" max="100">
+          <label style="margin-left:6px; display:flex; align-items:center; gap:4px; cursor:pointer;" title="끄면 이미 그려진 픽셀 위에만 빛이 올라갑니다">
+            <input type="checkbox" id="lightOnEmptyCheck" ${toolOptions.lightOnEmpty ? 'checked' : ''}> 빈 곳에도
+          </label>
+        `;
+        const radiusInput = document.getElementById('lightRadiusInput');
+        const refreshRadiusBtns = () => {
+          document.querySelectorAll('.light-radius-btn').forEach(btn => {
+            const on = parseInt(btn.dataset.size) === toolOptions.lightRadius;
+            btn.style.background = on ? '#e9bd0c' : '#555';
+            btn.style.color = on ? '#000' : '#fff';
+            btn.style.fontWeight = on ? 'bold' : 'normal';
+          });
+        };
+        const setRadius = (v) => {
+          toolOptions.lightRadius = Math.max(1, Math.min(64, parseInt(v) || 1));
+          radiusInput.value = toolOptions.lightRadius;
+          refreshRadiusBtns();
+        };
+        radiusInput.addEventListener('change', (e) => setRadius(e.target.value));
+        document.querySelectorAll('.light-radius-btn').forEach(btn => {
+          btn.addEventListener('click', () => setRadius(btn.dataset.size));
+        });
+        refreshRadiusBtns();
+        document.getElementById('lightStrengthInput').addEventListener('change', (e) => {
+          toolOptions.lightStrength = Math.max(1, Math.min(100, parseInt(e.target.value) || 1));
+          e.target.value = toolOptions.lightStrength;
+        });
+        document.getElementById('lightOnEmptyCheck').addEventListener('change', (e) => {
+          toolOptions.lightOnEmpty = e.target.checked;
         });
       } else if (currentTool === 'eyedropper') {
         toolRibbonTitle.innerText = '스포이드 옵션';
@@ -2164,6 +2211,82 @@ let gridWidth = 16;
       }
     }
 
+    // --- 빛 도구 ---
+    // 중심 픽셀(cx, cy)에서 반경 r 안의 각 픽셀에 대해 0~1 사이 빛 세기를 돌려준다.
+    // 중심에서 멀어질수록 부드럽게(smoothstep) 줄어들어 가장자리에서 0이 된다.
+    function getLightFalloff(cx, cy, r) {
+      const cells = [];
+      const R = r + 0.5;
+      const ri = Math.ceil(R);
+      for (let y = cy - ri; y <= cy + ri; y++) {
+        for (let x = cx - ri; x <= cx + ri; x++) {
+          if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) continue;
+          const d = Math.hypot(x - cx, y - cy);
+          if (d >= R) continue;
+          const t = 1 - d / R;
+          const f = t * t * (3 - 2 * t);
+          if (f > 0.004) cells.push({ x, y, f });
+        }
+      }
+      return cells;
+    }
+
+    function hexToRgb(hex) {
+      return {
+        r: parseInt(hex.slice(1, 3), 16) || 0,
+        g: parseInt(hex.slice(3, 5), 16) || 0,
+        b: parseInt(hex.slice(5, 7), 16) || 0
+      };
+    }
+
+    // 활성 레이어에 빛을 올린다. 기존 픽셀은 스크린 블렌딩으로 밝아지고(덮어쓰지 않음),
+    // '빈 곳에도'가 켜져 있으면 투명한 곳에는 빛 색상이 흐려지는 알파로 채워진다.
+    function applyLight(cx, cy) {
+      if (activeFrameIndex === -1) return;
+      const curFrame = frames[activeFrameIndex];
+      const ctx = curFrame.layers[curFrame.activeLayerIndex].ctx;
+      const img = ctx.getImageData(0, 0, gridWidth, gridHeight);
+      const data = img.data;
+      const lc = hexToRgb(currentColor);
+      const power = (toolOptions.lightStrength / 100) * currentAlpha;
+
+      getLightFalloff(cx, cy, toolOptions.lightRadius).forEach(({ x, y, f }) => {
+        const p = (y * gridWidth + x) * 4;
+        const a = f * power;
+        const oldA = data[p + 3] / 255;
+
+        if (oldA > 0) {
+          // 스크린 블렌드: 어두운 곳은 많이, 이미 밝은 곳은 적게 밝아진다.
+          const sr = 255 - (255 - data[p]) * (255 - lc.r) / 255;
+          const sg = 255 - (255 - data[p + 1]) * (255 - lc.g) / 255;
+          const sb = 255 - (255 - data[p + 2]) * (255 - lc.b) / 255;
+          data[p]     = Math.round(data[p]     + (sr - data[p])     * a);
+          data[p + 1] = Math.round(data[p + 1] + (sg - data[p + 1]) * a);
+          data[p + 2] = Math.round(data[p + 2] + (sb - data[p + 2]) * a);
+          if (toolOptions.lightOnEmpty && oldA < 1) {
+            data[p + 3] = Math.round((oldA + (1 - oldA) * a) * 255);
+          }
+        } else if (toolOptions.lightOnEmpty) {
+          data[p] = lc.r; data[p + 1] = lc.g; data[p + 2] = lc.b;
+          data[p + 3] = Math.round(a * 255);
+        }
+      });
+
+      ctx.putImageData(img, 0, 0);
+      updateActiveLayerPreview();
+    }
+
+    function drawLightPreview(cx, cy) {
+      previewCtx.clearRect(0, 0, gridWidth, gridHeight);
+      previewCtx.fillStyle = currentColor;
+      const power = Math.max(0.25, toolOptions.lightStrength / 100) * 0.6;
+      getLightFalloff(cx, cy, toolOptions.lightRadius).forEach(({ x, y, f }) => {
+        previewCtx.globalAlpha = f * power;
+        previewCtx.fillRect(x, y, 1, 1);
+      });
+      previewCtx.globalAlpha = 1.0;
+    }
+
     function drawLineSegment(x0, y0, x1, y1) {
       if (activeFrameIndex === -1) return;
       const curFrame = frames[activeFrameIndex];
@@ -2272,7 +2395,7 @@ let gridWidth = 16;
       isDrawing = true;
 
       // 선택 영역이 있고 그리기 도구를 사용 중이면 선택 영역 해제
-      if (selectionRect && ['pencil', 'eraser', 'line', 'bucket', 'shape'].includes(currentTool)) {
+      if (selectionRect && ['pencil', 'eraser', 'line', 'bucket', 'shape', 'light'].includes(currentTool)) {
         clearSelection();
       }
 
@@ -2284,6 +2407,7 @@ let gridWidth = 16;
       if (currentTool === 'line') lineStartCoords = coords;
       else if (currentTool === 'shape') shapeStartCoords = coords;
       else if (currentTool === 'bucket') floodFill(coords.x, coords.y, currentColor);
+      else if (currentTool === 'light') applyLight(coords.x, coords.y);
       else drawLineSegment(coords.x, coords.y, coords.x, coords.y);
     });
 
@@ -2328,6 +2452,10 @@ let gridWidth = 16;
 
       if (!isDrawing && e.target.classList.contains('render-canvas')) {
         const coords = getCoords(e);
+        if (currentTool === 'light') {
+          drawLightPreview(coords.x, coords.y);
+          return;
+        }
         previewCtx.clearRect(0, 0, gridWidth, gridHeight);
 
         const sz = (currentTool === 'eraser') ? toolOptions.eraserSize : ((currentTool === 'pencil') ? toolOptions.pencilSize : 1);
@@ -2590,6 +2718,8 @@ let gridWidth = 16;
         setTool('shape');
       } else if (key === 'e') {
         setTool('eyedropper');
+      } else if (key === 'f' && !e.ctrlKey) {
+        setTool('light');
       } else if (key === 'a') {
         setTool('hand');
       } else if (key === 's') {
@@ -3368,13 +3498,14 @@ let gridWidth = 16;
     eraserBtn.addEventListener('click', () => setTool('eraser'));
     shapeBtn.addEventListener('click', () => setTool('shape'));
     eyedropperBtn.addEventListener('click', () => setTool('eyedropper'));
+    lightBtn.addEventListener('click', () => setTool('light'));
     handToolBtn.addEventListener('click', () => setTool('hand'));
     selectToolBtn.addEventListener('click', () => setTool('select'));
     moveToolBtn.addEventListener('click', () => setTool('move'));
 
     function setTool(tool) {
       currentTool = tool;
-      [pencilBtn, lineBtn, bucketBtn, eraserBtn, shapeBtn, eyedropperBtn, handToolBtn, selectToolBtn, moveToolBtn].forEach(btn => btn.classList.remove('active'));
+      [pencilBtn, lineBtn, bucketBtn, eraserBtn, shapeBtn, eyedropperBtn, lightBtn, handToolBtn, selectToolBtn, moveToolBtn].forEach(btn => btn.classList.remove('active'));
 
       if (tool === 'pencil') pencilBtn.classList.add('active');
       if (tool === 'line') lineBtn.classList.add('active');
@@ -3382,6 +3513,7 @@ let gridWidth = 16;
       if (tool === 'eraser') eraserBtn.classList.add('active');
       if (tool === 'shape') shapeBtn.classList.add('active');
       if (tool === 'eyedropper') eyedropperBtn.classList.add('active');
+      if (tool === 'light') lightBtn.classList.add('active');
       if (tool === 'hand') {
         handToolBtn.classList.add('active');
         canvasViewport.style.cursor = 'grab';

@@ -1206,3 +1206,85 @@ main {
   height: 100%;
   min-width: 0;
 }
+
+/* =====================================================================
+   HEADER COMPACT — 상단 리본이 한 화면(1280px~)에 다 들어가도록 압축
+   ===================================================================== */
+header {
+  padding: 12px 12px 10px;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+header #logoIcon {
+  width: 58px !important;
+  height: 58px !important;
+  margin: 0 2px 0 0 !important;
+  align-self: center;
+  flex-shrink: 0;
+}
+.header-group {
+  margin: 0;
+  padding: 10px 10px 8px;
+  min-height: 72px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.header-group-title { font-size: 10px; padding: 0 6px; }
+.header-row { gap: 5px; }
+.header-divider { display: none; }
+
+header input[type="number"] { width: 38px; padding: 2px; }
+header input[type="range"] { width: 58px; }
+header button { padding: 3px 8px; }
+
+/* 애니메이션 */
+#ribbonAnimation .header-row label { min-width: 0; }
+#playBtn { width: 64px !important; margin-left: 6px !important; }
+#ribbonAnimation label[for="fpsInput"] { margin-left: 6px !important; }
+
+/* 색상 */
+#colorRibbonGroup .header-row { gap: 8px !important; }
+#alphaInput { width: 54px !important; }
+.palette-10steps { grid-template-columns: repeat(5, 16px); grid-template-rows: repeat(2, 16px); }
+.palette-swatch { width: 16px; height: 16px; }
+
+/* 도구 옵션: 도구를 바꿔도 폭이 크게 흔들리지 않게 */
+.tool-ribbon-group { min-width: 190px; }
+#toolRibbonContent { flex-wrap: nowrap; }
+.ribbon-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ribbon-stack .ribbon-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.ribbon-stack .ribbon-line > label:first-child { min-width: 30px; }
+.pencil-size-option { gap: 6px; }
+.size-quick-btn { min-width: 24px; height: 22px; padding: 0 5px; }
+
+/* 페이지 관리 */
+#ribbonPageManage { gap: 5px; }
+#ribbonPageManage button { padding: 3px 7px; }
+#goGalleryBtn { width: 100%; }
+
+/* 화면이 더 좁을 때 한 단계 더 압축 */
+@media (max-width: 1220px) {
+  header { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  header #logoIcon { width: 44px !important; height: 44px !important; }
+  .header-group { padding: 10px 7px 7px; }
+  header input[type="range"] { width: 46px; }
+  header button, header select { font-size: 11px; }
+  .tool-ribbon-group { min-width: 170px; }
+}
+#ribbonPageManage { margin-left: auto; }
+@media (max-width: 1140px) {
+  header #logoIcon { display: none; }
+  header input[type="range"] { width: 40px; }
+  #alphaInput { width: 44px !important; }
+}
