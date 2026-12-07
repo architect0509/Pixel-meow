@@ -228,6 +228,9 @@ let gridWidth = 16;
                 frameIdCounter = 0;
                 layerIdCounter = 0;
 
+                if (artData.fps) fpsInput.value = artData.fps;
+                pmSetTagsFromData(artData);
+
                 let loadedCount = 0;
                 const totalFrames = artData.frames.length;
 
@@ -235,6 +238,7 @@ let gridWidth = 16;
                   addFrame();
                   const curF = frames[frames.length - 1];
                   curF.visible = (fData.visible !== false);
+                  pmApplyFrameMeta(curF, fData);
                   if (!curF.visible && curF.blockEl) curF.blockEl.classList.add('hidden-block');
 
                   // addFrame()이 기본으로 만들어준 빈 레이어는 제거하고, 저장된 레이어로 새로 채운다.
@@ -249,6 +253,7 @@ let gridWidth = 16;
                     const curL = curF.layers[curF.layers.length - 1];
                     if (lData.name) curL.name = lData.name;
                     curL.visible = (lData.visible !== false);
+                    pmApplyLayerMeta(curL, lData);
 
                     const finishLayer = () => {
                       layerLoadedCount++;
@@ -372,7 +377,8 @@ let gridWidth = 16;
     const sidePanelToggles = [
       { btn: toggleSettingsBtn, panel: settingsPanel },
       { btn: togglePostBtn, panel: postPanel },
-      { btn: togglePostProcessBtn, panel: postProcessPanel }
+      { btn: togglePostProcessBtn, panel: postProcessPanel },
+      { btn: document.getElementById('togglePagePanelBtn'), panel: document.getElementById('pagePanel') }
     ];
 
     sidePanelToggles.forEach(({ btn, panel }) => {
@@ -525,12 +531,9 @@ let gridWidth = 16;
       const mCtx = previewModalCanvas.getContext('2d');
       mCtx.imageSmoothingEnabled = false;
 
-      let fIdx = 0;
-      const fps = parseInt(fpsInput.value) || 6;
+      pmStopLoop(modalAnimInterval);
 
-      if (modalAnimInterval) clearInterval(modalAnimInterval);
-
-      modalAnimInterval = setInterval(() => {
+      modalAnimInterval = pmStartLoop((fIdx) => {
         const curF = frames[fIdx];
         mCtx.clearRect(0, 0, previewModalCanvas.width, previewModalCanvas.height);
 
@@ -538,18 +541,16 @@ let gridWidth = 16;
         tempC.width = gridWidth;
         tempC.height = gridHeight;
         const tempCtx = tempC.getContext('2d');
-        curF.layers.forEach(l => { if (l.visible) tempCtx.drawImage(l.canvas, 0, 0); });
+        pmCompositeFrame(curF, tempCtx);
 
         mCtx.filter = `brightness(${brightnessInput.value}%) contrast(${contrastInput.value}%) saturate(${saturateInput.value}%) opacity(${canvasOpacityInput.value}%)`;
         mCtx.drawImage(tempC, 0, 0, previewModalCanvas.width, previewModalCanvas.height);
-
-        fIdx = (fIdx + 1) % frames.length;
-      }, 1000 / fps);
+      });
     });
 
     closePreviewModal.addEventListener('click', () => {
       previewModal.style.display = 'none';
-      if (modalAnimInterval) clearInterval(modalAnimInterval);
+      pmStopLoop(modalAnimInterval);
     });
 
     modalBgWhite.addEventListener('click', () => {
@@ -665,10 +666,10 @@ let gridWidth = 16;
         overlay.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); display:flex; justify-content:center; align-items:center; z-index:10000;';
 
         const box = document.createElement('div');
-        box.style.cssText = 'background:#2b2b2b; border:1px solid #555; border-radius:8px; padding:24px; width:300px; max-width:85vw; box-shadow:0 0 30px rgba(0,0,0,0.8); display:flex; flex-direction:column; gap:18px; align-items:center;';
+        box.style.cssText = 'background:#2b2b2b; border:1px solid var(--c-panel-2); border-radius:8px; padding:24px; width:300px; max-width:85vw; box-shadow:0 0 30px rgba(0,0,0,0.8); display:flex; flex-direction:column; gap:18px; align-items:center;';
 
         const msg = document.createElement('div');
-        msg.style.cssText = 'color:#fff; font-size:13px; text-align:center; line-height:1.6; white-space:pre-line;';
+        msg.style.cssText = 'color:var(--c-strong); font-size:13px; text-align:center; line-height:1.6; white-space:pre-line;';
         msg.innerText = message;
 
         const btnRow = document.createElement('div');
@@ -676,11 +677,11 @@ let gridWidth = 16;
 
         const cancelBtn = document.createElement('button');
         cancelBtn.innerText = cancelLabel;
-        cancelBtn.style.cssText = 'flex:1; background:#555; color:#fff; border:none; padding:8px 0; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;';
+        cancelBtn.style.cssText = 'flex:1; background:var(--c-panel-2); color:var(--c-strong); border:none; padding:8px 0; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;';
 
         const confirmBtn = document.createElement('button');
         confirmBtn.innerText = confirmLabel;
-        confirmBtn.style.cssText = 'flex:1; background:#d9534f; color:#fff; border:none; padding:8px 0; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;';
+        confirmBtn.style.cssText = 'flex:1; background:#d9534f; color:var(--c-strong); border:none; padding:8px 0; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;';
 
         function cleanup(result) {
           overlay.remove();
@@ -711,7 +712,7 @@ let gridWidth = 16;
 
     toggleBottomBtn.addEventListener('click', () => {
       bottomFramePanel.classList.toggle('collapsed');
-      toggleBottomBtn.innerText = bottomFramePanel.classList.contains('collapsed') ? '▲' : '▼';
+      toggleBottomBtn.innerHTML = pmIcon(bottomFramePanel.classList.contains('collapsed') ? 'up' : 'down', 11);
     });
 
     function setupUnityStyleDragLabels() {
@@ -835,7 +836,16 @@ let gridWidth = 16;
       } else if (state.type === 'layerDelete') {
         restoreLayerDeletion(state);
         showToast('레이어 삭제를 취소했습니다.');
+      } else if (state.type === 'project') {
+        pmRestoreProject(state.before);
+        showToast(`되돌리기 완료 (남은 되돌리기: ${historyIndex + 1}회)`);
       } else {
+        // 다시 실행(Ctrl+Y)을 위해 되돌리기 직전의 상태를 함께 보관
+        const f = frames[state.frameIdx];
+        const l = f && f.layers[state.layerIdx];
+        if (l && gridWidth === state.width && gridHeight === state.height) {
+          state.after = l.ctx.getImageData(0, 0, gridWidth, gridHeight);
+        }
         applyState(state);
         showToast(`되돌리기 완료 (남은 되돌리기: ${historyIndex + 1}회)`);
       }
@@ -855,8 +865,11 @@ let gridWidth = 16;
       } else if (state.type === 'layerDelete') {
         redoLayerDeletion(state);
         showToast('레이어 삭제를 다시 실행했습니다.');
+      } else if (state.type === 'project') {
+        pmRestoreProject(state.after);
+        showToast(`다시 실행 완료 (남은 다시 실행: ${historyStack.length - 1 - historyIndex}회)`);
       } else {
-        applyState(state);
+        applyState(state.after ? Object.assign({}, state, { data: state.after }) : state);
         showToast(`다시 실행 완료 (남은 다시 실행: ${historyStack.length - 1 - historyIndex}회)`);
       }
     }
@@ -960,16 +973,18 @@ let gridWidth = 16;
       const ctx = frames[activeFrameIndex].layers[frames[activeFrameIndex].activeLayerIndex].ctx;
 
       if (selectionRect) {
-        const imgData = ctx.getImageData(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        const imgData = pmGetSelData(ctx);
         const tempC = document.createElement('canvas');
         tempC.width = selectionRect.w; tempC.height = selectionRect.h;
         tempC.getContext('2d').putImageData(imgData, 0, 0);
-        ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        pmClearSel(ctx);
         ctx.save();
         ctx.translate(selectionRect.x + selectionRect.w, selectionRect.y);
         ctx.scale(-1, 1);
         ctx.drawImage(tempC, 0, 0);
         ctx.restore();
+        pmTransformSelMask('h');
+        drawSelectionOverlay();
       } else {
         const tempC = document.createElement('canvas');
         tempC.width = gridWidth; tempC.height = gridHeight;
@@ -990,16 +1005,18 @@ let gridWidth = 16;
       const ctx = frames[activeFrameIndex].layers[frames[activeFrameIndex].activeLayerIndex].ctx;
 
       if (selectionRect) {
-        const imgData = ctx.getImageData(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        const imgData = pmGetSelData(ctx);
         const tempC = document.createElement('canvas');
         tempC.width = selectionRect.w; tempC.height = selectionRect.h;
         tempC.getContext('2d').putImageData(imgData, 0, 0);
-        ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        pmClearSel(ctx);
         ctx.save();
         ctx.translate(selectionRect.x, selectionRect.y + selectionRect.h);
         ctx.scale(1, -1);
         ctx.drawImage(tempC, 0, 0);
         ctx.restore();
+        pmTransformSelMask('v');
+        drawSelectionOverlay();
       } else {
         const tempC = document.createElement('canvas');
         tempC.width = gridWidth; tempC.height = gridHeight;
@@ -1021,17 +1038,22 @@ let gridWidth = 16;
       const ctx = curLayer.ctx;
 
       if (selectionRect) {
-        const imgData = ctx.getImageData(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        const imgData = pmGetSelData(ctx);
         const tempC = document.createElement('canvas');
         tempC.width = selectionRect.w; tempC.height = selectionRect.h;
         tempC.getContext('2d').putImageData(imgData, 0, 0);
 
-        ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        pmClearSel(ctx);
         ctx.save();
         ctx.translate(selectionRect.x + selectionRect.h, selectionRect.y);
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(tempC, 0, 0);
         ctx.restore();
+        pmTransformSelMask('rot');
+        const rotW = selectionRect.w;
+        selectionRect.w = selectionRect.h;
+        selectionRect.h = rotW;
+        drawSelectionOverlay();
       } else {
         const tempC = document.createElement('canvas');
         tempC.width = gridWidth; tempC.height = gridHeight;
@@ -1087,6 +1109,7 @@ let gridWidth = 16;
       ctx.drawImage(tempC, targetX, targetY);
 
       if (selectionRect) {
+        pmSelMask = null;
         selectionRect.x = targetX;
         selectionRect.y = targetY;
         selectionRect.w = contentW;
@@ -1099,42 +1122,32 @@ let gridWidth = 16;
 
     function renderThicknessOptions({ inputId, label, value, onChange }) {
       toolRibbonContent.innerHTML = `
-        <div class="pencil-size-option">
-          <div class="pencil-size-input-row">
-            <label class="drag-label" for="${inputId}">${label}:</label>
-            <input type="number" id="${inputId}" value="${value}" min="1" max="10">
-          </div>
-          <div class="pencil-size-buttons">
+        <div class="pm-opt">
+          <label class="pm-opt-label drag-label" for="${inputId}" title="좌우로 드래그해도 조절돼요 ([ ] 키)">${label}</label>
+          <div class="pm-seg pencil-size-buttons">
             <button class="size-quick-btn" data-size="1">1</button>
             <button class="size-quick-btn" data-size="2">2</button>
             <button class="size-quick-btn" data-size="3">3</button>
             <button class="size-quick-btn" data-size="4">4</button>
           </div>
+          <input type="number" class="pm-opt-num" id="${inputId}" value="${value}" min="1" max="10" title="직접 입력 (1~10)">
         </div>
       `;
 
       const input = document.getElementById(inputId);
       const updateButtonStates = () => {
         document.querySelectorAll('.size-quick-btn').forEach(btn => {
-          const size = parseInt(btn.dataset.size);
-          if (size === parseInt(input.value)) {
-          btn.style.background = '#e9bd0c';
-          btn.style.color = '#000';
-          btn.style.fontWeight = 'bold';
-        } else {
-          btn.style.background = '#555';
-          btn.style.color = '#fff';
-          btn.style.fontWeight = 'normal';
-        }
-      });
+          btn.classList.toggle('on', parseInt(btn.dataset.size) === parseInt(input.value));
+        });
       };
 
       input.addEventListener('change', (e) => {
-        const size = parseInt(e.target.value) || 1;
+        const size = Math.max(1, Math.min(10, parseInt(e.target.value) || 1));
         e.target.value = size;
         onChange(size);
         updateButtonStates();
       });
+      input.addEventListener('input', updateButtonStates);
       document.querySelectorAll('.size-quick-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const size = parseInt(btn.dataset.size);
@@ -1149,7 +1162,7 @@ let gridWidth = 16;
     function updateToolRibbon() {
       toolRibbonContent.innerHTML = '';
       
-      const drawingTools = ['pencil', 'line', 'bucket', 'shape', 'eyedropper', 'light'];
+      const drawingTools = ['pencil', 'line', 'bucket', 'shape', 'eyedropper', 'light', 'gradient'];
       if (drawingTools.includes(currentTool)) {
         colorRibbonGroup.style.display = 'flex';
       } else {
@@ -1257,18 +1270,20 @@ let gridWidth = 16;
         });
       } else if (currentTool === 'eyedropper') {
         toolRibbonTitle.innerText = '스포이드 옵션';
-        toolRibbonContent.innerHTML = `<span style="color:#aaa;">픽셀을 클릭하여 색상을 추출하세요</span>`;
+        toolRibbonContent.innerHTML = `<span style="color:var(--c-muted);">픽셀을 클릭하여 색상을 추출하세요</span>`;
       } else {
         toolRibbonTitle.innerText = '탐색/이동 옵션';
         if (selectionRect) {
-          toolRibbonContent.innerHTML = `<button id="headerClearSelectionBtn" style="background:#d9534f; border-color:#d43f3a; color:#fff; padding:3px 10px; border-radius:3px; cursor:pointer;">선택 취소</button>`;
+          toolRibbonContent.innerHTML = `<button id="headerClearSelectionBtn" style="background:#d9534f; border-color:#d43f3a; color:var(--c-strong); padding:3px 10px; border-radius:3px; cursor:pointer;">선택 취소</button>`;
           document.getElementById('headerClearSelectionBtn').addEventListener('click', () => {
             clearSelection();
           });
         } else {
-          toolRibbonContent.innerHTML = `<span style="color:#aaa;">선택된 영역 없음</span>`;
+          toolRibbonContent.innerHTML = `<span style="color:var(--c-muted);">선택된 영역 없음</span>`;
         }
       }
+      pmExtendToolRibbon();
+      if (window.pmHelpRibbonHook) window.pmHelpRibbonHook();
       setupUnityStyleDragLabels();
     }
 
@@ -1333,6 +1348,7 @@ let gridWidth = 16;
         gridCtx.lineTo(gridWidth, y);
         gridCtx.stroke();
       }
+      pmDrawGuides();
     }
 
     // frameObj를 생성하고 관련 DOM(블록)/이벤트를 구성만 하고, frames 배열에 넣거나
@@ -1349,6 +1365,7 @@ let gridWidth = 16;
         visible: true,
         layers: [],
         activeLayerIndex: -1,
+        duration: null,
         blockEl: null,
         imgPreviewEl: null
       };
@@ -1371,7 +1388,7 @@ let gridWidth = 16;
 
       const btnVis = document.createElement('div');
       btnVis.className = 'block-btn btn-toggle-vis';
-      btnVis.innerText = '👁';
+      btnVis.innerHTML = pmIcon('eye', 10);
       btnVis.addEventListener('pointerdown', (e) => { 
         e.stopPropagation(); 
         e.preventDefault();
@@ -1380,9 +1397,9 @@ let gridWidth = 16;
 
       const btnDuplicate = document.createElement('div');
       btnDuplicate.className = 'block-btn btn-duplicate';
-      btnDuplicate.innerText = '📋';
+      btnDuplicate.innerHTML = pmIcon('copy', 10);
       btnDuplicate.title = '프레임 복제';
-      btnDuplicate.style.cssText = 'bottom: -6px; left: -6px; background-color: #5b5b5b; color: white; font-size: 9px;';
+      btnDuplicate.style.cssText = 'bottom: -6px; left: -6px; background-color: var(--c-panel-2); color: white; font-size: 9px;';
       btnDuplicate.addEventListener('pointerdown', (e) => { 
         e.stopPropagation(); 
         e.preventDefault();
@@ -1393,6 +1410,16 @@ let gridWidth = 16;
         }
       });
 
+      const btnTime = document.createElement('div');
+      btnTime.className = 'block-btn btn-duration';
+      btnTime.innerHTML = pmIcon('timer', 10);
+      btnTime.title = '프레임 길이(ms) 설정';
+      btnTime.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        pmEditFrameDuration(frameObj);
+      });
+
       const numberTag = document.createElement('div');
       numberTag.className = 'block-number';
 
@@ -1400,6 +1427,7 @@ let gridWidth = 16;
       block.appendChild(btnDel);
       block.appendChild(btnVis);
       block.appendChild(btnDuplicate);
+      block.appendChild(btnTime);
       block.appendChild(numberTag);
 
       frameObj.blockEl = block;
@@ -1443,8 +1471,19 @@ let gridWidth = 16;
 
       block.addEventListener('pointerdown', (e) => {
         if (e.target.classList.contains('block-btn')) return;
-        selectFrame(frames.indexOf(frameObj));
+        const idx = frames.indexOf(frameObj);
+        if (e.button === 2) {
+          // 우클릭: 버튼을 누르는 즉시 메뉴부터 띄우고, 프레임 선택(다시 그리기)은 다음 프레임에
+          e.preventDefault();
+          pmFrameMenu(frameObj, e.clientX, e.clientY);
+          if (idx !== activeFrameIndex) requestAnimationFrame(() => { if (frames.indexOf(frameObj) === idx) selectFrame(idx); });
+          return;
+        }
+        selectFrame(idx);
       });
+
+      // 브라우저 기본 메뉴만 막는다 (관리 메뉴는 pointerdown 에서 이미 열림)
+      block.addEventListener('contextmenu', (e) => e.preventDefault());
 
       return frameObj;
     }
@@ -1471,8 +1510,10 @@ let gridWidth = 16;
       return {
         id: frame.id,
         visible: frame.visible,
+        duration: frame.duration || null,
         activeLayerIndex: frame.activeLayerIndex,
         layers: frame.layers.map(l => ({
+          ...pmLayerMeta(l),
           id: l.id,
           name: l.name,
           visible: l.visible,
@@ -1516,6 +1557,7 @@ let gridWidth = 16;
     function restoreFrameDeletion(action) {
       const frameObj = createFrameObject(action.snapshot.id);
       frameObj.visible = action.snapshot.visible;
+      frameObj.duration = action.snapshot.duration || null;
       frames.splice(action.index, 0, frameObj);
 
       action.snapshot.layers.forEach(layerSnap => createLayerForFrame(frameObj, layerSnap));
@@ -1551,6 +1593,7 @@ let gridWidth = 16;
       const sourceFrame = frames[activeFrameIndex];
       addFrame();
       const newFrame = frames[frames.length - 1];
+      newFrame.duration = sourceFrame.duration || null;
       
       // 이전 레이어 제거
       newFrame.layers.forEach(l => l.canvas.remove());
@@ -1566,6 +1609,9 @@ let gridWidth = 16;
         newLayer.contrast = sourceLayer.contrast;
         newLayer.saturate = sourceLayer.saturate;
         newLayer.opacity = sourceLayer.opacity;
+        newLayer.blend = sourceLayer.blend || 'source-over';
+        newLayer.alphaLock = !!sourceLayer.alphaLock;
+        pmApplyLayerStyle(newLayer);
         
         // 캔버스 내용 복사
         const tempCanvas = document.createElement('canvas');
@@ -1621,7 +1667,7 @@ let gridWidth = 16;
         const swatch = document.createElement('div');
         swatch.className = 'palette-color-swatch';
         swatch.style.backgroundColor = color;
-        swatch.title = color;
+        swatch.title = color + '\n클릭: 주 색 · 우클릭: 보조 색';
         
         swatch.addEventListener('click', () => {
           colorPicker.value = color;
@@ -1631,9 +1677,8 @@ let gridWidth = 16;
         
         swatch.addEventListener('contextmenu', (e) => {
           e.preventDefault();
-          colorPicker.value = color;
-          currentColor = color;
-          updateColorPickerUI();
+          pmSetSecondary(color.toLowerCase());
+          showToast('보조 색: ' + color);
         });
         
         paletteGrid.appendChild(swatch);
@@ -1685,6 +1730,7 @@ let gridWidth = 16;
       renderLayerUI();
       updateOnionSkin();
       updatePaletteDisplay();
+      pmUpdateAssistUI();
     }
 
     // snapshot이 주어지면(삭제 복구 시) 해당 내용을 그대로 복원한 레이어를 생성한다.
@@ -1703,7 +1749,7 @@ let gridWidth = 16;
       c.style.width = `${DISPLAY_SIZE}px`;
       c.style.height = `${DISPLAY_SIZE * aspectRatio}px`;
 
-      canvasContainer.insertBefore(c, previewCanvas);
+      pmLayerStack.appendChild(c);
 
       const ctx = c.getContext('2d', { willReadFrequently: true });
       const layerObj = { 
@@ -1723,6 +1769,7 @@ let gridWidth = 16;
         layerObj.opacity = snapshot.opacity;
         if (snapshot.filter) c.style.filter = snapshot.filter;
         if (snapshot.imageData) ctx.putImageData(snapshot.imageData, 0, 0);
+        pmApplyLayerMeta(layerObj, snapshot);
       }
 
       if (snapshot && typeof snapshot.insertIndex === 'number') {
@@ -1747,6 +1794,7 @@ let gridWidth = 16;
     // 레이어 삭제 복구를 위해 레이어 상태를 스냅샷으로 저장 (index는 원래 위치)
     function snapshotLayer(layerObj, index) {
       return {
+        ...pmLayerMeta(layerObj),
         id: layerObj.id,
         name: layerObj.name,
         visible: layerObj.visible,
@@ -1856,7 +1904,7 @@ let gridWidth = 16;
       const curFrame = frames[activeFrameIndex];
 
       curFrame.layers.forEach((l) => {
-        canvasContainer.insertBefore(l.canvas, previewCanvas);
+        pmLayerStack.appendChild(l.canvas);
       });
     }
 
@@ -1872,7 +1920,7 @@ let gridWidth = 16;
 
         const block = document.createElement('div');
         block.className = 'manage-block' + (realIndex === curFrame.activeLayerIndex ? ' active' : '') + (!l.visible ? ' hidden-block' : '');
-        block.title = `${l.name} (드래그하여 순서 변경, 더블클릭하여 이름 변경)`;
+        block.title = `${l.name}\n우클릭: 관리 메뉴 · 드래그: 순서 변경 · 더블클릭: 이름 변경`;
         block.setAttribute('draggable', 'true');
         block.dataset.layerIndex = realIndex;
 
@@ -1882,7 +1930,8 @@ let gridWidth = 16;
 
         const nameTag = document.createElement('div');
         nameTag.className = 'layer-name-tag';
-        nameTag.innerText = l.name;
+        nameTag.innerHTML = (l.alphaLock ? pmIcon('lock', 9) : '') + (l.linkId ? pmIcon('link', 9) : '') + '<span>' + String(l.name).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+        if (l.blend && l.blend !== 'source-over') block.title = `${l.name} [${l.blend}]\n우클릭: 관리 메뉴 · 드래그: 순서 변경 · 더블클릭: 이름 변경`;
 
         const btnDel = document.createElement('div');
         btnDel.className = 'block-btn btn-delete';
@@ -1896,7 +1945,7 @@ let gridWidth = 16;
 
         const btnVis = document.createElement('div');
         btnVis.className = 'block-btn btn-toggle-vis';
-        btnVis.innerText = '👁';
+        btnVis.innerHTML = pmIcon('eye', 10);
         btnVis.title = '숨기기/보이기';
         btnVis.addEventListener('pointerdown', (e) => { 
           e.stopPropagation(); 
@@ -1906,7 +1955,7 @@ let gridWidth = 16;
 
         const btnEditLayer = document.createElement('div');
         btnEditLayer.className = 'block-btn btn-rename';
-        btnEditLayer.innerText = '⚙️';
+        btnEditLayer.innerHTML = pmIcon('gear', 10);
         btnEditLayer.title = '레이어 설정 수정';
         btnEditLayer.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
@@ -1914,11 +1963,22 @@ let gridWidth = 16;
           openLayerEditModal(l);
         });
 
+        const btnLock = document.createElement('div');
+        btnLock.className = 'block-btn btn-alpha-lock' + (l.alphaLock ? ' on' : '');
+        btnLock.innerHTML = pmIcon('lock', 10);
+        btnLock.title = '알파 잠금 (칠해진 픽셀 위에만 그리기) - L';
+        btnLock.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          pmToggleAlphaLock(l);
+        });
+
         block.appendChild(imgPreview);
         block.appendChild(nameTag);
         block.appendChild(btnDel);
         block.appendChild(btnVis);
         block.appendChild(btnEditLayer);
+        block.appendChild(btnLock);
 
         l.blockEl = block;
         l.imgPreviewEl = imgPreview;
@@ -1964,10 +2024,19 @@ let gridWidth = 16;
 
         block.addEventListener('pointerdown', (e) => {
           if (e.target.classList.contains('block-btn')) return;
+          if (e.button === 2) {
+            e.preventDefault();
+            pmLayerMenu(l, realIndex, e.clientX, e.clientY);
+            if (realIndex !== curFrame.activeLayerIndex) requestAnimationFrame(() => selectLayer(realIndex));
+            return;
+          }
           selectLayer(realIndex);
         });
 
         block.addEventListener('dblclick', () => renameLayer(l));
+
+        // 브라우저 기본 메뉴만 막는다 (관리 메뉴는 pointerdown 에서 이미 열림)
+        block.addEventListener('contextmenu', (e) => e.preventDefault());
 
         layerListEl.appendChild(block);
       });
@@ -1987,6 +2056,7 @@ let gridWidth = 16;
         }
         l.canvas.style.pointerEvents = (idx === index) ? 'auto' : 'none';
       });
+      pmUpdateAssistUI();
     }
 
     function updateActiveLayerPreview() {
@@ -1998,6 +2068,7 @@ let gridWidth = 16;
       }
       updateFramePreview(curFrame);
       updateOnionSkin();
+      pmAfterLayerChange();
     }
 
     function updateFramePreview(frame) {
@@ -2007,7 +2078,7 @@ let gridWidth = 16;
       tempC.height = gridHeight;
       const tempCtx = tempC.getContext('2d');
 
-      frame.layers.forEach(l => { if (l.visible) tempCtx.drawImage(l.canvas, 0, 0); });
+      pmCompositeFrame(frame, tempCtx);
       frame.imgPreviewEl.src = tempC.toDataURL();
     }
 
@@ -2016,6 +2087,7 @@ let gridWidth = 16;
         const tag = f.blockEl.querySelector('.block-number');
         if (tag) tag.innerText = `${idx + 1}`;
       });
+      pmDecorateFrames();
     }
 
     function updateOnionSkin() {
@@ -2034,7 +2106,7 @@ let gridWidth = 16;
       if (activeFrameIndex > 0 && prevFrameOpacity > 0) {
         const prevFrame = frames[activeFrameIndex - 1];
         if (prevFrame.visible) {
-          prevFrame.layers.forEach(l => { if (l.visible) onionPrevCtx.drawImage(l.canvas, 0, 0); });
+          pmCompositeFrame(prevFrame, onionPrevCtx);
           // 그려진 내용의 실루엣(투명도)은 유지한 채 지정된 색으로 덧칠
           onionPrevCtx.globalCompositeOperation = 'source-in';
           onionPrevCtx.fillStyle = onionPrevColor;
@@ -2046,16 +2118,19 @@ let gridWidth = 16;
       if (activeFrameIndex < frames.length - 1 && nextFrameOpacity > 0) {
         const nextFrame = frames[activeFrameIndex + 1];
         if (nextFrame.visible) {
-          nextFrame.layers.forEach(l => { if (l.visible) onionNextCtx.drawImage(l.canvas, 0, 0); });
+          pmCompositeFrame(nextFrame, onionNextCtx);
           onionNextCtx.globalCompositeOperation = 'source-in';
           onionNextCtx.fillStyle = onionNextColor;
           onionNextCtx.fillRect(0, 0, gridWidth, gridHeight);
           onionNextCtx.globalCompositeOperation = 'source-over';
         }
       }
+      pmRefreshTile();
     }
 
     function generate10Shades(hexColor) {
+      pmUpdateColorUI();
+      if (!/^#[0-9a-f]{6}$/i.test(String(hexColor))) return;   // 투명은 단계 팔레트를 그대로 둔다
       palette10Steps.innerHTML = '';
 
       let r = parseInt(hexColor.slice(1, 3), 16) / 255;
@@ -2080,7 +2155,7 @@ let gridWidth = 16;
 
       for (let i = 0; i < 10; i++) {
         let lStep = 0.9 - (i * 0.08);
-        let shadeHex = hslToHex(h * 360, s * 100, lStep * 100);
+        let shadeHex = PM.hueShift ? pmRampColor(h * 360, s * 100, lStep * 100) : hslToHex(h * 360, s * 100, lStep * 100);
 
         const swatch = document.createElement('div');
         swatch.className = 'palette-swatch';
@@ -2090,6 +2165,11 @@ let gridWidth = 16;
           currentColor = shadeHex;
           colorPicker.value = currentColor;
           generate10Shades(currentColor);
+        });
+        swatch.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          pmSetSecondary(shadeHex);
+          showToast('보조 색: ' + shadeHex);
         });
 
         palette10Steps.appendChild(swatch);
@@ -2120,21 +2200,23 @@ let gridWidth = 16;
 
     function clearSelection() {
       selectionRect = null;
+      pmSelMask = null;
       drawSelectionOverlay();
       updateToolRibbon();
     }
 
     function drawSelectionOverlay() {
+      pmPrepSelectionCanvas();
       selectionCtx.clearRect(0, 0, gridWidth, gridHeight);
       if (!selectionRect) return;
+      if (pmSelMask) { pmDrawMaskOverlay(); return; }
 
-      selectionCtx.strokeStyle = '#e9bd0c';
-      selectionCtx.lineWidth = 0.15;
-      selectionCtx.setLineDash([0.5, 0.5]);
-      selectionCtx.strokeRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
-
-      selectionCtx.fillStyle = 'rgba(233, 189, 12, 0.15)';
+      // 어떤 색 위에서도 보이도록 흑백 점선(개미줄) + 푸른 반투명 채움
+      selectionCtx.fillStyle = PM_SEL_FILL;
       selectionCtx.fillRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+      selectionCtx.beginPath();
+      selectionCtx.rect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+      pmAntsStroke();
     }
 
     function getShapePixels(x0, y0, x1, y1, type, fill) {
@@ -2195,7 +2277,7 @@ let gridWidth = 16;
       return pixels;
     }
 
-    function pickColor(x, y) {
+    function pickColor(x, y, toSecondary) {
       if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) return;
       if (activeFrameIndex === -1) return;
 
@@ -2205,9 +2287,20 @@ let gridWidth = 16;
 
       if (pixel[3] > 0) {
         const hex = "#" + [pixel[0], pixel[1], pixel[2]].map(c => c.toString(16).padStart(2, '0')).join('');
+        if (toSecondary) {
+          pmSetSecondary(hex);
+          showToast('보조 색: ' + hex);
+          return;
+        }
         currentColor = hex;
         colorPicker.value = currentColor;
         generate10Shades(currentColor);
+      } else {
+        // 빈 칸(배경)을 찍으면 '투명'을 고른다 → 칠하면 지워지고, 채우기는 투명으로 채운다
+        if (toSecondary) pmSetSecondary(PM_TRANSPARENT);
+        else currentColor = PM_TRANSPARENT;
+        pmUpdateColorUI();
+        showToast((toSecondary ? '보조 색' : '주 색') + ': 투명 (칠하면 지워져요)');
       }
     }
 
@@ -2287,37 +2380,10 @@ let gridWidth = 16;
       previewCtx.globalAlpha = 1.0;
     }
 
+    // 연필/지우개 선: 모든 점을 canvas-pro.js 의 픽셀 파이프라인(대칭·타일·알파 잠금·디더·픽셀 퍼펙트)으로 보낸다
     function drawLineSegment(x0, y0, x1, y1) {
       if (activeFrameIndex === -1) return;
-      const curFrame = frames[activeFrameIndex];
-      const ctx = curFrame.layers[curFrame.activeLayerIndex].ctx;
-
-      const sz = (currentTool === 'eraser') ? toolOptions.eraserSize : ((currentTool === 'pencil') ? toolOptions.pencilSize : 1);
-      const offset = Math.floor((sz - 1) / 2);
-
-      const dx = Math.abs(x1 - x0);
-      const dy = Math.abs(y1 - y0);
-      const sx = (x0 < x1) ? 1 : -1;
-      const sy = (y0 < y1) ? 1 : -1;
-      let err = dx - dy;
-
-      while (true) {
-        if (x0 >= 0 && x0 < gridWidth && y0 >= 0 && y0 < gridHeight) {
-          if (currentTool === 'pencil') {
-            ctx.globalAlpha = currentAlpha;
-            ctx.fillStyle = currentColor;
-            ctx.fillRect(x0 - offset, y0 - offset, sz, sz);
-            ctx.globalAlpha = 1.0;
-          } else if (currentTool === 'eraser') {
-            ctx.clearRect(x0 - offset, y0 - offset, sz, sz);
-          }
-        }
-
-        if (x0 === x1 && y0 === y1) break;
-        const e2 = 2 * err;
-        if (e2 > -dy) { err -= dy; x0 += sx; }
-        if (e2 < dx) { err += dx; y0 += sy; }
-      }
+      getLinePixels(x0, y0, x1, y1).forEach(p => pmStrokePoint(p.x, p.y));
     }
 
     canvasViewport.addEventListener('pointerdown', (e) => {
@@ -2350,7 +2416,13 @@ let gridWidth = 16;
       const coords = getCoords(e);
 
       if (currentTool === 'eyedropper') {
-        pickColor(coords.x, coords.y);
+        pickColor(coords.x, coords.y, e.button === 2);
+        return;
+      }
+
+      // 우클릭 · Alt+클릭: 그리기 도구 사용 중 바로 스포이드 (빈 칸이면 투명)
+      if ((e.button === 2 || e.altKey) && ['pencil', 'line', 'bucket', 'shape', 'gradient', 'eraser', 'light', 'shade'].includes(currentTool)) {
+        pickColor(coords.x, coords.y, false);
         return;
       }
 
@@ -2365,8 +2437,8 @@ let gridWidth = 16;
 
           dragOriginPos = { x: selectionRect.x, y: selectionRect.y };
           if (!draggedData) {
-            draggedData = ctx.getImageData(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
-            ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+            draggedData = pmGetSelData(ctx);
+            pmClearSel(ctx);
             updateActiveLayerPreview();
           }
 
@@ -2383,21 +2455,19 @@ let gridWidth = 16;
       }
 
       if (currentTool === 'select') {
-        isSelecting = true;
-        selectStart = coords;
-        selectionRect = { x: coords.x, y: coords.y, w: 1, h: 1 };
-        drawSelectionOverlay();
-        updateToolRibbon();
+        pmSelectDown(coords, e);
         return;
       }
 
       saveHistory();
       isDrawing = true;
 
-      // 선택 영역이 있고 그리기 도구를 사용 중이면 선택 영역 해제
-      if (selectionRect && ['pencil', 'eraser', 'line', 'bucket', 'shape', 'light'].includes(currentTool)) {
+      // 선택 영역이 있고 그리기 도구를 사용 중이면 선택 영역 해제 (그라데이션은 선택 영역 안을 칠하므로 유지)
+      if (selectionRect && ['pencil', 'eraser', 'line', 'bucket', 'shape', 'light', 'shade'].includes(currentTool)) {
         clearSelection();
       }
+
+      pmBeginStroke(e);
 
       prevDrawX = coords.x;
       prevDrawY = coords.y;
@@ -2406,9 +2476,11 @@ let gridWidth = 16;
 
       if (currentTool === 'line') lineStartCoords = coords;
       else if (currentTool === 'shape') shapeStartCoords = coords;
-      else if (currentTool === 'bucket') floodFill(coords.x, coords.y, currentColor);
-      else if (currentTool === 'light') applyLight(coords.x, coords.y);
-      else drawLineSegment(coords.x, coords.y, coords.x, coords.y);
+      else if (currentTool === 'bucket') pmBucket(coords.x, coords.y);
+      else if (currentTool === 'light') pmApplyLight(coords.x, coords.y);
+      else if (currentTool === 'gradient') pmGradientDown(coords);
+      else if (currentTool === 'shade') { pmShadeAt(coords.x, coords.y); updateActiveLayerPreview(); }
+      else { drawLineSegment(coords.x, coords.y, coords.x, coords.y); updateActiveLayerPreview(); }
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -2439,14 +2511,7 @@ let gridWidth = 16;
       }
 
       if (isSelecting && selectStart) {
-        const coords = getCoords(e);
-        const x = Math.min(selectStart.x, coords.x);
-        const y = Math.min(selectStart.y, coords.y);
-        const w = Math.abs(coords.x - selectStart.x) + 1;
-        const h = Math.abs(coords.y - selectStart.y) + 1;
-
-        selectionRect = { x, y, w, h };
-        drawSelectionOverlay();
+        pmSelectMove(getCoords(e));
         return;
       }
 
@@ -2456,13 +2521,7 @@ let gridWidth = 16;
           drawLightPreview(coords.x, coords.y);
           return;
         }
-        previewCtx.clearRect(0, 0, gridWidth, gridHeight);
-
-        const sz = (currentTool === 'eraser') ? toolOptions.eraserSize : ((currentTool === 'pencil') ? toolOptions.pencilSize : 1);
-        const offset = Math.floor((sz - 1) / 2);
-
-        previewCtx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        previewCtx.fillRect(coords.x - offset, coords.y - offset, sz, sz);
+        pmHoverPreview(coords);
         return;
       }
 
@@ -2470,21 +2529,18 @@ let gridWidth = 16;
       const coords = getCoords(e);
 
       if (currentTool === 'line' && lineStartCoords) {
-        previewCtx.clearRect(0, 0, gridWidth, gridHeight);
-        previewCtx.globalAlpha = currentAlpha;
-        previewCtx.fillStyle = currentColor;
         const linePixels = getLinePixels(lineStartCoords.x, lineStartCoords.y, coords.x, coords.y);
-        const sz = toolOptions.lineSize;
-        const offset = Math.floor((sz - 1) / 2);
-        linePixels.forEach(p => previewCtx.fillRect(p.x - offset, p.y - offset, sz, sz));
-        previewCtx.globalAlpha = 1.0;
+        pmPreviewPixels(linePixels, toolOptions.lineSize);
       } else if (currentTool === 'shape' && shapeStartCoords) {
-        previewCtx.clearRect(0, 0, gridWidth, gridHeight);
-        previewCtx.globalAlpha = currentAlpha;
-        previewCtx.fillStyle = currentColor;
         const shapePixels = getShapePixels(shapeStartCoords.x, shapeStartCoords.y, coords.x, coords.y, toolOptions.shapeType, toolOptions.shapeFill);
-        shapePixels.forEach(p => previewCtx.fillRect(p.x, p.y, 1, 1));
-        previewCtx.globalAlpha = 1.0;
+        pmPreviewPixels(shapePixels, 1);
+      } else if (currentTool === 'gradient') {
+        pmGradientMove(coords);
+      } else if (currentTool === 'shade') {
+        pmShadeLine(prevDrawX, prevDrawY, coords.x, coords.y);
+        prevDrawX = coords.x;
+        prevDrawY = coords.y;
+        updateActiveLayerPreview();
       } else if (currentTool === 'pencil' || currentTool === 'eraser') {
         if (prevDrawX !== null && prevDrawY !== null) {
           drawLineSegment(prevDrawX, prevDrawY, coords.x, coords.y);
@@ -2537,8 +2593,7 @@ let gridWidth = 16;
       }
 
       if (isSelecting) {
-        isSelecting = false;
-        updateToolRibbon();
+        pmSelectUp();
         return;
       }
 
@@ -2553,33 +2608,25 @@ let gridWidth = 16;
 
       if (currentTool === 'line' && lineStartCoords) {
         previewCtx.clearRect(0, 0, gridWidth, gridHeight);
-        ctx.globalAlpha = currentAlpha;
-        ctx.fillStyle = currentColor;
-
         const linePixels = getLinePixels(lineStartCoords.x, lineStartCoords.y, coords.x, coords.y);
-        const sz = toolOptions.lineSize;
-        const offset = Math.floor((sz - 1) / 2);
-        linePixels.forEach(p => ctx.fillRect(p.x - offset, p.y - offset, sz, sz));
-
-        ctx.globalAlpha = 1.0;
+        pmPlotPixels(ctx, linePixels, toolOptions.lineSize);
         lineStartCoords = null;
         updateActiveLayerPreview();
         updatePaletteDisplay();
       } else if (currentTool === 'shape' && shapeStartCoords) {
         previewCtx.clearRect(0, 0, gridWidth, gridHeight);
-        ctx.globalAlpha = currentAlpha;
-        ctx.fillStyle = currentColor;
-
         const shapePixels = getShapePixels(shapeStartCoords.x, shapeStartCoords.y, coords.x, coords.y, toolOptions.shapeType, toolOptions.shapeFill);
-        shapePixels.forEach(p => ctx.fillRect(p.x, p.y, 1, 1));
-
-        ctx.globalAlpha = 1.0;
+        pmPlotPixels(ctx, shapePixels, 1);
         shapeStartCoords = null;
         updateActiveLayerPreview();
+        updatePaletteDisplay();
+      } else if (currentTool === 'gradient') {
+        pmGradientUp(coords);
         updatePaletteDisplay();
       } else {
         updatePaletteDisplay();
       }
+      pmEndStroke();
     });
 
     canvasViewport.addEventListener('wheel', (e) => {
@@ -2694,6 +2741,8 @@ let gridWidth = 16;
 
       const key = e.key.toLowerCase();
 
+      if (pmHandleKey(e)) return;
+
       if (e.key === 'Escape') {
         clearSelection();
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -2702,31 +2751,36 @@ let gridWidth = 16;
           saveHistory();
           const curFrame = frames[activeFrameIndex];
           const ctx = curFrame.layers[curFrame.activeLayerIndex].ctx;
-          ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+          pmClearSel(ctx);
           updateActiveLayerPreview();
           showToast('선택 영역 삭제 완료');
         }
+      // 그리기 1·2·3·4 / 도구 Q·W·E / 채색 A·S·D·F / 스포이드 R (왼쪽 도구 막대 위→아래 순서)
       } else if (key === '1') {
         setTool('pencil');
       } else if (key === '2') {
         setTool('line');
       } else if (key === '3') {
-        setTool('bucket');
-      } else if (key === 'q') {
         setTool('eraser');
-      } else if (key === 'w') {
+      } else if (key === '4') {
         setTool('shape');
+      } else if (key === 'q') {
+        setTool('hand');
+      } else if (key === 'w') {
+        setTool('select');
       } else if (key === 'e') {
-        setTool('eyedropper');
+        setTool('move');
+      } else if (key === 'a') {
+        setTool('bucket');
+      } else if (key === 's') {
+        setTool('gradient');
+      } else if (key === 'd') {
+        setTool('shade');
       } else if (key === 'f' && !e.ctrlKey) {
         setTool('light');
-      } else if (key === 'a') {
-        setTool('hand');
-      } else if (key === 's') {
-        setTool('select');
-      } else if (key === 'd') {
-        setTool('move');
       } else if (key === 'r') {
+        setTool('eyedropper');
+      } else if (key === '0') {
         panX = 0; panY = 0; zoomScale = 1;
         updateTransform();
       } else if (key === 'z' && !e.ctrlKey) {
@@ -2743,9 +2797,10 @@ let gridWidth = 16;
         const curFrame = frames[activeFrameIndex];
         const ctx = curFrame.layers[curFrame.activeLayerIndex].ctx;
         clipboardBuffer = {
-          data: ctx.getImageData(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h),
+          data: pmGetSelData(ctx),
           width: selectionRect.w,
-          height: selectionRect.h
+          height: selectionRect.h,
+          mask: pmSelMask ? pmSelMask.slice() : null
         };
         showToast('선택 영역 복사 완료');
       } else if (e.ctrlKey && key === 'x') {
@@ -2755,11 +2810,12 @@ let gridWidth = 16;
         const curFrame = frames[activeFrameIndex];
         const ctx = curFrame.layers[curFrame.activeLayerIndex].ctx;
         clipboardBuffer = {
-          data: ctx.getImageData(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h),
+          data: pmGetSelData(ctx),
           width: selectionRect.w,
-          height: selectionRect.h
+          height: selectionRect.h,
+          mask: pmSelMask ? pmSelMask.slice() : null
         };
-        ctx.clearRect(selectionRect.x, selectionRect.y, selectionRect.w, selectionRect.h);
+        pmClearSel(ctx);
         updateActiveLayerPreview();
         showToast('선택 영역 잘라내기 완료');
       } else if (e.ctrlKey && key === 'v') {
@@ -2772,6 +2828,7 @@ let gridWidth = 16;
         const targetY = Math.floor((gridHeight - clipboardBuffer.height) / 2);
 
         selectionRect = { x: targetX, y: targetY, w: clipboardBuffer.width, h: clipboardBuffer.height };
+        pmSelMask = clipboardBuffer.mask ? clipboardBuffer.mask.slice() : null;
         dragOriginPos = { x: targetX, y: targetY };
         isMoveDragging = true;
         moveDragStart = { x: targetX + Math.floor(clipboardBuffer.width / 2), y: targetY + Math.floor(clipboardBuffer.height / 2) };
@@ -2798,10 +2855,8 @@ let gridWidth = 16;
     // --- 상단 리본 그룹 표시/숨김 (후처리 패널에서 켜고 끄기) ---
     (function setupRibbonToggles() {
       const RIBBON_MAP = {
-        toggleRibbonCanvasSettings: 'ribbonCanvasSettings',
-        toggleRibbonAnimation: 'ribbonAnimation',
         toggleRibbonEditAlign: 'ribbonEditAlign',
-        toggleRibbonPageManage: 'ribbonPageManage'
+        toggleRibbonAssist: 'ribbonAssist'
       };
       const STORAGE_KEY = 'pixelmeow_ribbon_visibility';
 
@@ -2849,37 +2904,36 @@ let gridWidth = 16;
       isPlaying = !isPlaying;
 
       if (isPlaying) {
-        playBtn.innerText = '정지';
+        playBtn.innerHTML = pmIcon('pause', 12);
+        playBtn.title = '정지';
         playBtn.classList.add('playing');
-        
+
         onionPrevCanvas.style.opacity = 0;
         onionNextCanvas.style.opacity = 0;
 
-        currentPlayingFrameIndex = activeFrameIndex >= 0 ? activeFrameIndex : 0;
-        const fps = parseInt(fpsInput.value) || 6;
-
-        if (playInterval) clearInterval(playInterval);
-
-        playInterval = setInterval(() => {
-          frames.forEach((f, idx) => {
+        pmStopLoop(playInterval);
+        // 프레임별 길이 · 선택한 구간 · 핑퐁 설정을 따라 재생
+        playInterval = pmStartLoop((idx) => {
+          frames.forEach((f, i) => {
             f.layers.forEach(l => {
-              l.canvas.style.display = (idx === currentPlayingFrameIndex && f.visible && l.visible) ? 'block' : 'none';
+              l.canvas.style.display = (i === idx && f.visible && l.visible) ? 'block' : 'none';
             });
           });
-          currentPlayingFrameIndex = (currentPlayingFrameIndex + 1) % frames.length;
-        }, 1000 / fps);
+          pmLastPlayed = idx;
+          currentPlayingFrameIndex = idx;
+        });
       } else {
-        playBtn.innerText = '재생';
+        playBtn.innerHTML = pmIcon('play', 12);
+        playBtn.title = '재생';
         playBtn.classList.remove('playing');
 
-        if (playInterval) {
-          clearInterval(playInterval);
-          playInterval = null;
-        }
+        pmStopLoop(playInterval);
+        playInterval = null;
 
-        // 정지할 때 현재 재생 중인 프레임이 마지막으로 증가된 인덱스이므로, 
-        // 이전 인덱스를 선택하거나 현재 인덱스를 바로 표시
-        const displayFrameIndex = currentPlayingFrameIndex > 0 ? currentPlayingFrameIndex - 1 : frames.length - 1;
+        // 정지하면 마지막으로 보이던 프레임을 선택 상태로 남긴다
+        const displayFrameIndex = Math.min(pmLastPlayed, frames.length - 1);
+        frames.forEach((f, i) => { if (i !== displayFrameIndex) f.layers.forEach(l => l.canvas.style.display = 'none'); });
+        activeFrameIndex = -1;
         selectFrame(displayFrameIndex);
         updateOnionSkin();
       }
@@ -2912,11 +2966,9 @@ let gridWidth = 16;
       const mCtx = saveModalCanvas.getContext('2d');
       mCtx.imageSmoothingEnabled = false;
 
-      let fIdx = 0;
-      const fps = parseInt(fpsInput.value) || 6;
-      if (saveModalAnimInterval) clearInterval(saveModalAnimInterval);
+      pmStopLoop(saveModalAnimInterval);
 
-      saveModalAnimInterval = setInterval(() => {
+      saveModalAnimInterval = pmStartLoop((fIdx) => {
         const curF = frames[fIdx];
         mCtx.clearRect(0, 0, saveModalCanvas.width, saveModalCanvas.height);
 
@@ -2924,20 +2976,19 @@ let gridWidth = 16;
         tempC.width = gridWidth;
         tempC.height = gridHeight;
         const tempCtx = tempC.getContext('2d');
-        curF.layers.forEach(l => { if (l.visible) tempCtx.drawImage(l.canvas, 0, 0); });
+        pmCompositeFrame(curF, tempCtx);
 
         mCtx.drawImage(tempC, 0, 0, saveModalCanvas.width, saveModalCanvas.height);
-        fIdx = (fIdx + 1) % frames.length;
-      }, 1000 / fps);
+      });
 
       // 2. 버튼 구성 설정 (이어서 작업 중이라면 덮어쓰기 + 새로 저장, 아니면 새로 저장만)
       saveModalBtnContainer.innerHTML = '';
       const cancelBtn = document.createElement('button');
       cancelBtn.innerText = '취소';
-      cancelBtn.style.cssText = 'flex:1; background:#555; color:#fff; border:none; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;';
+      cancelBtn.style.cssText = 'flex:1; background:var(--c-panel-2); color:var(--c-strong); border:none; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;';
       cancelBtn.onclick = () => {
         artSaveModal.style.display = 'none';
-        if (saveModalAnimInterval) clearInterval(saveModalAnimInterval);
+        pmStopLoop(saveModalAnimInterval);
         leaveAfterSave = false; // 저장을 취소하면 이동도 취소
       };
       saveModalBtnContainer.appendChild(cancelBtn);
@@ -2946,7 +2997,7 @@ let gridWidth = 16;
         // 덮어쓰기 버튼
         const overwriteBtn = document.createElement('button');
         overwriteBtn.innerText = '덮어쓰기';
-        overwriteBtn.style.cssText = 'flex:1; background:#0e639c; color:#fff; border:none; padding:8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;';
+        overwriteBtn.style.cssText = 'flex:1; background:#0e639c; color:var(--c-strong); border:none; padding:8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;';
         overwriteBtn.onclick = () => executeSave(true);
         saveModalBtnContainer.appendChild(overwriteBtn);
       }
@@ -2954,7 +3005,7 @@ let gridWidth = 16;
       // 새로 저장하기 버튼
       const newSaveBtn = document.createElement('button');
       newSaveBtn.innerText = '새로 저장하기';
-      newSaveBtn.style.cssText = 'flex:1; background:#388e3c; color:#fff; border:none; padding:8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;';
+      newSaveBtn.style.cssText = 'flex:1; background:#388e3c; color:var(--c-strong); border:none; padding:8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;';
       newSaveBtn.onclick = () => executeSave(false);
       saveModalBtnContainer.appendChild(newSaveBtn);
     });
@@ -2975,16 +3026,18 @@ let gridWidth = 16;
         tempC.width = gridWidth;
         tempC.height = gridHeight;
         const tempCtx = tempC.getContext('2d');
-        frames[0].layers.forEach(l => { if (l.visible) tempCtx.drawImage(l.canvas, 0, 0); });
+        pmCompositeFrame(frames[0], tempCtx);
         const previewDataUrl = tempC.toDataURL();
 
         // 프레임/레이어를 그대로 저장해야 '이어서 작업하기'에서 애니메이션/레이어 구조가 복원됨.
         // (로컬 저장소라서 예전 클라우드 방식의 1MiB 용량 제한이 없음)
         const framesPayload = frames.map(f => ({
           visible: f.visible,
+          ...pmFrameMeta(f),
           layers: f.layers.map(l => ({
             name: l.name,
             visible: l.visible,
+            ...pmLayerMeta(l),
             dataUrl: l.canvas.toDataURL()
           }))
         }));
@@ -2996,6 +3049,8 @@ let gridWidth = 16;
           width: gridWidth,
           height: gridHeight,
           fps: parseInt(fpsInput.value) || 6,
+          tags: PM.tags,
+          pingPong: PM.pingPong,
           frames: framesPayload
         };
 
@@ -3010,7 +3065,7 @@ let gridWidth = 16;
         }
 
         artSaveModal.style.display = 'none';
-        if (saveModalAnimInterval) clearInterval(saveModalAnimInterval);
+        pmStopLoop(saveModalAnimInterval);
 
         markSaved(); // 저장 완료 시점을 새 기준으로 기록
         if (leaveAfterSave) {
@@ -3111,7 +3166,7 @@ let gridWidth = 16;
         tempC.width = gridWidth;
         tempC.height = gridHeight;
         const tempCtx = tempC.getContext('2d');
-        f.layers.forEach(l => { if (l.visible) tempCtx.drawImage(l.canvas, 0, 0); });
+        pmCompositeFrame(f, tempCtx);
 
         const cX = (idx % cols) * gridWidth * scale;
         const cY = Math.floor(idx / cols) * gridHeight * scale;
@@ -3165,7 +3220,7 @@ let gridWidth = 16;
             subC.width = gridWidth;
             subC.height = gridHeight;
             const subCtx = subC.getContext('2d');
-            f.layers.forEach(l => { if (l.visible) subCtx.drawImage(l.canvas, 0, 0); });
+            pmCompositeFrame(f, subCtx);
 
             tempCtx.drawImage(subC, 0, 0, gridWidth, gridHeight, 0, 0, gridWidth * scale, gridHeight * scale);
 
@@ -3194,7 +3249,7 @@ let gridWidth = 16;
         subC.width = gridWidth;
         subC.height = gridHeight;
         const subCtx = subC.getContext('2d');
-        f.layers.forEach(l => { if (l.visible) subCtx.drawImage(l.canvas, 0, 0); });
+        pmCompositeFrame(f, subCtx);
 
         tempCtx.drawImage(subC, 0, 0, gridWidth, gridHeight, 0, 0, gridWidth * scale, gridHeight * scale);
 
@@ -3229,7 +3284,8 @@ let gridWidth = 16;
           transparent: 0x000000
         });
 
-        frames.forEach(f => {
+        pmBuildSequence().forEach(frameIdx => {
+          const f = frames[frameIdx];
           const tempC = document.createElement('canvas');
           tempC.width = gridWidth * scale;
           tempC.height = gridHeight * scale;
@@ -3240,10 +3296,10 @@ let gridWidth = 16;
           subC.width = gridWidth;
           subC.height = gridHeight;
           const subCtx = subC.getContext('2d');
-          f.layers.forEach(l => { if (l.visible) subCtx.drawImage(l.canvas, 0, 0); });
+          pmCompositeFrame(f, subCtx);
 
           tempCtx.drawImage(subC, 0, 0, gridWidth, gridHeight, 0, 0, gridWidth * scale, gridHeight * scale);
-          gif.addFrame(tempC, { delay: 1000 / fps });
+          gif.addFrame(tempC, { delay: pmFrameDelay(frameIdx) });
         });
 
         gif.on('finished', async (blob) => {
@@ -3283,11 +3339,16 @@ let gridWidth = 16;
       const projectData = {
         width: gridWidth,
         height: gridHeight,
+        fps: parseInt(fpsInput.value) || 6,
+        tags: PM.tags,
+        pingPong: PM.pingPong,
         frames: frames.map(f => ({
           visible: f.visible,
+          ...pmFrameMeta(f),
           layers: f.layers.map(l => ({
             name: l.name,
             visible: l.visible,
+            ...pmLayerMeta(l),
             dataUrl: l.canvas.toDataURL()
           }))
         }))
@@ -3353,6 +3414,8 @@ let gridWidth = 16;
           layerListEl.innerHTML = '';
           frameIdCounter = 0;
           layerIdCounter = 0;
+          if (data.fps) fpsInput.value = data.fps;
+          pmSetTagsFromData(data);
 
           let loadedCount = 0;
           const totalFrames = data.frames.length;
@@ -3361,6 +3424,7 @@ let gridWidth = 16;
             addFrame();
             const curF = frames[frames.length - 1];
             curF.visible = fData.visible;
+            pmApplyFrameMeta(curF, fData);
             if (!curF.visible) curF.blockEl.classList.add('hidden-block');
 
             curF.layers[0].canvas.remove();
@@ -3372,6 +3436,7 @@ let gridWidth = 16;
               const curL = curF.layers[curF.layers.length - 1];
               curL.name = lData.name;
               curL.visible = lData.visible;
+              pmApplyLayerMeta(curL, lData);
 
               const img = new Image();
               img.onload = () => {
@@ -3480,7 +3545,8 @@ let gridWidth = 16;
 
     alphaInput.addEventListener('input', (e) => {
       currentAlpha = parseInt(e.target.value) / 100;
-      alphaVal.innerText = 100 - parseInt(e.target.value) + '%';
+      alphaVal.innerText = parseInt(e.target.value) + '%';
+      alphaInput.style.setProperty('--pm-fill', ((parseInt(e.target.value) - 10) / 90 * 100) + '%');
     });
 
     document.querySelectorAll('.bg-opt').forEach(opt => {
@@ -3505,23 +3571,15 @@ let gridWidth = 16;
 
     function setTool(tool) {
       currentTool = tool;
-      [pencilBtn, lineBtn, bucketBtn, eraserBtn, shapeBtn, eyedropperBtn, lightBtn, handToolBtn, selectToolBtn, moveToolBtn].forEach(btn => btn.classList.remove('active'));
-
-      if (tool === 'pencil') pencilBtn.classList.add('active');
-      if (tool === 'line') lineBtn.classList.add('active');
-      if (tool === 'bucket') bucketBtn.classList.add('active');
-      if (tool === 'eraser') eraserBtn.classList.add('active');
-      if (tool === 'shape') shapeBtn.classList.add('active');
-      if (tool === 'eyedropper') eyedropperBtn.classList.add('active');
-      if (tool === 'light') lightBtn.classList.add('active');
-      if (tool === 'hand') {
-        handToolBtn.classList.add('active');
-        canvasViewport.style.cursor = 'grab';
-      } else {
-        canvasViewport.style.cursor = '';
-      }
-      if (tool === 'select') selectToolBtn.classList.add('active');
-      if (tool === 'move') moveToolBtn.classList.add('active');
+      const toolButtons = {
+        pencil: pencilBtn, line: lineBtn, bucket: bucketBtn, eraser: eraserBtn, shape: shapeBtn,
+        eyedropper: eyedropperBtn, light: lightBtn, hand: handToolBtn, select: selectToolBtn, move: moveToolBtn,
+        gradient: document.getElementById('pmGradientBtn'), shade: document.getElementById('pmShadeBtn')
+      };
+      Object.values(toolButtons).forEach(btn => { if (btn) btn.classList.remove('active'); });
+      if (toolButtons[tool]) toolButtons[tool].classList.add('active');
+      canvasViewport.style.cursor = (tool === 'hand') ? 'grab' : '';
+      if (previewCtx) previewCtx.clearRect(0, 0, gridWidth, gridHeight);
 
       updateToolRibbon();
     }
@@ -3603,6 +3661,10 @@ let gridWidth = 16;
       layerModalSaturateVal.innerText = `${layerModalSaturateInput.value}%`;
       layerModalOpacityVal.innerText = `${layerModalOpacityInput.value}%`;
 
+      document.getElementById('pmLayerBlendSelect').value = layerObj.blend || 'source-over';
+      document.getElementById('pmLayerAlphaLock').checked = !!layerObj.alphaLock;
+      document.getElementById('pmLayerLinkInfo').style.display = layerObj.linkId ? 'block' : 'none';
+
       layerEditModal.style.display = 'flex';
     }
 
@@ -3623,6 +3685,11 @@ let gridWidth = 16;
       targetEditingLayer.opacity = parseInt(layerModalOpacityInput.value);
 
       targetEditingLayer.canvas.style.filter = `brightness(${targetEditingLayer.brightness}%) contrast(${targetEditingLayer.contrast}%) saturate(${targetEditingLayer.saturate}%) opacity(${targetEditingLayer.opacity}%)`;
+      targetEditingLayer.blend = document.getElementById('pmLayerBlendSelect').value;
+      targetEditingLayer.alphaLock = document.getElementById('pmLayerAlphaLock').checked;
+      pmApplyLayerStyle(targetEditingLayer);
+      if (activeFrameIndex !== -1) updateFramePreview(frames[activeFrameIndex]);
+      pmUpdateAssistUI();
 
       renderLayerUI();
       layerEditModal.style.display = 'none';
@@ -3723,7 +3790,11 @@ let gridWidth = 16;
         // 레이아웃 렌더링 전이라 좌표 값이 0이면 무시합니다냥!
         if (sidebarRect.left === 0) return;
 
-        const topOffset = headerRect.bottom + GAP_TOP;
+        // 상단 리본 접기/펼치기 탭(▲)과 겹치지 않도록 그 아래로 내린다
+        const headerTab = document.getElementById('toggleHeaderBtn');
+        const tabRect = headerTab ? headerTab.getBoundingClientRect() : null;
+        const tabBottom = (tabRect && tabRect.height) ? tabRect.bottom : headerRect.bottom;
+        const topOffset = Math.max(headerRect.bottom, tabBottom) + GAP_TOP;
         const rightOffset = Math.max(10, Math.round(window.innerWidth - sidebarRect.left + GAP_RIGHT));
         const isManuallyPositioned = palettePanel.style.left && palettePanel.style.left !== 'auto';
         
@@ -3746,37 +3817,25 @@ let gridWidth = 16;
         previousLayout = { headerBottom: headerRect.bottom, sidebarLeft: sidebarRect.left };
       }
 
-      let animFrameId = null;
-      function animateReposition(duration = 320) {
-        const startTime = performance.now();
-        function step(now) {
+      // 상단 리본 높이·접기, 오른쪽 패널(저장/설정/후처리/페이지) 열고 닫기, 창 크기 변화를
+      // 어떤 이유로 바뀌든 매 프레임 확인해서 팔레트가 그대로 따라가게 한다 (값이 바뀔 때만 다시 배치)
+      let lastHeaderBottom = null, lastSidebarLeft = null, lastWinW = null, lastWinH = null;
+      (function watchLayout() {
+        const hb = mainHeader.getBoundingClientRect().bottom;
+        const sl = sidebarRightEl.getBoundingClientRect().left;
+        if (hb !== lastHeaderBottom || sl !== lastSidebarLeft || window.innerWidth !== lastWinW || window.innerHeight !== lastWinH) {
           repositionPalette();
-          if (now - startTime < duration) {
-            animFrameId = requestAnimationFrame(step);
-          }
+          lastHeaderBottom = hb; lastSidebarLeft = sl; lastWinW = window.innerWidth; lastWinH = window.innerHeight;
         }
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        animFrameId = requestAnimationFrame(step);
-      }
-
-      window.addEventListener('resize', repositionPalette);
-      window.addEventListener('load', repositionPalette);
-      
-      const togglePostBtn = document.getElementById('togglePostBtn');
-      const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
-      const togglePostProcessBtn = document.getElementById('togglePostProcessBtn');
-      const toggleHeaderBtn = document.getElementById('toggleHeaderBtn');
-
-      if (togglePostBtn) togglePostBtn.addEventListener('click', () => animateReposition());
-      if (toggleSettingsBtn) toggleSettingsBtn.addEventListener('click', () => animateReposition());
-      if (togglePostProcessBtn) togglePostProcessBtn.addEventListener('click', () => animateReposition());
-      if (toggleHeaderBtn) toggleHeaderBtn.addEventListener('click', () => animateReposition());
+        requestAnimationFrame(watchLayout);
+      })();
 
       // 초기 실행 타이밍을 넉넉하게 줍니다.
       setTimeout(repositionPalette, 200);
       setTimeout(repositionPalette, 600);
     })();
 
+    pmInit();
     initEditor();
 
     /* =====================================================================
@@ -3794,7 +3853,7 @@ let gridWidth = 16;
       if (!target) return;
 
       // 맵 메이커 안에서는 로고와 페이지 관리를 숨기고, 내보내기는 맵 메이커 쪽 버튼으로 요청받는다
-      ['logoIcon', 'ribbonPageManage'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+      ['logoIcon', 'ribbonPageManage', 'togglePagePanelBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
 
       function sendToMaker(opts) {
         opts = opts || {};
@@ -3810,7 +3869,7 @@ let gridWidth = 16;
           const t = document.createElement('canvas');
           t.width = gridWidth; t.height = gridHeight;
           const tctx = t.getContext('2d');
-          f.layers.forEach(l => { if (l.visible) tctx.drawImage(l.canvas, 0, 0); });
+          pmCompositeFrame(f, tctx);
           sctx.drawImage(t, (idx % cols) * gridWidth, Math.floor(idx / cols) * gridHeight);
         });
         const kindSel = document.getElementById('sendMakerKind');

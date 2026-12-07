@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script>try { var t = localStorage.getItem('pixelmeow_theme'); if (t && t !== 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pixel-meow</title>
@@ -15,111 +16,102 @@
 
   <header id="mainHeader">
     <img src="../Asset/Icon.png" id="logoIcon" style="width: 80px; height: 80px; margin-right: 6px; margin-top: 6px; cursor: pointer;" alt="Logo" title="클릭하여 갤러리(홈)로 이동">
-    <div class="header-group" id="ribbonCanvasSettings">
-      <span class="header-group-title">캔버스 설정</span>
-      <div class="header-row">
-        <label class="drag-label" for="widthInput">가로:</label>
-        <input type="number" id="widthInput" value="32" min="2" max="256">
-        <label class="drag-label" for="heightInput" style="margin-left: 4px;">세로:</label>
-        <input type="number" id="heightInput" value="32" min="2" max="256">
-      </div>
-      <div class="header-row">
-        <button id="aspectLockBtn" title="가로세로 비율 고정"></button>
-        <button class="btn-apply" id="applySizeBtn">적용</button>
-      </div>
-    </div>
-
-    <div class="header-group" id="ribbonAnimation">
-      <span class="header-group-title">애니메이션</span>
-      <div class="header-row">
-        <label>이전 프레임:</label>
-        <input type="range" id="prevOpacityInput" min="0" max="100" value="30">
-        <span id="prevOpacityVal" style="width: 28px;">30%</span>
-        <label class="drag-label" for="fpsInput" style="margin-left: 10px;">FPS:</label>
-        <input type="number" id="fpsInput" value="6" min="1" max="24">
-      </div>
-      <div class="header-row">
-        <label>다음 프레임:</label>
-        <input type="range" id="nextOpacityInput" min="0" max="100" value="30">
-        <span id="nextOpacityVal" style="width: 28px;">30%</span>
-        <button class="btn-play" id="playBtn" style="margin-left: 10px; width: 80px;">재생</button>
-      </div>
-    </div>
-
     <div class="header-group" id="ribbonEditAlign">
       <span class="header-group-title">편집 / 정렬</span>
-      <div class="header-row">
-        <button id="flipHorizontalBtn" title="좌우 반전"></button>
-        <button id="flipVerticalBtn" title="상하 대칭"></button>
-      </div>
-      <div class="header-row">
-        <button id="rotateBtn" title="90도 회전"></button>
-        <button id="centerAlignBtn" title="가운데 정렬"></button>
+      <div class="pm-icon-grid">
+        <div class="pm-icon-cell"><button id="flipHorizontalBtn" title="좌우 반전"></button><span>좌우반전</span></div>
+        <div class="pm-icon-cell"><button id="flipVerticalBtn" title="상하 반전"></button><span>상하반전</span></div>
+        <div class="pm-icon-cell"><button class="pm-icon-btn" id="pmOutlineBtn" title="현재 색으로 1px 외곽선 추가 (Shift+클릭: 대각선 포함 8방향)"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="1" width="7" height="7" fill="#2b2210"/><rect x="2" y="2" width="5" height="5" fill="#e9bd0c"/><rect x="3" y="3" width="3" height="3" fill="#fff3c4"/></svg></button><span>외곽선</span></div>
+        <div class="pm-icon-cell"><button id="rotateBtn" title="90도 회전"></button><span>90°회전</span></div>
+        <div class="pm-icon-cell"><button id="centerAlignBtn" title="가운데 정렬"></button><span>가운데</span></div>
+        <div class="pm-icon-cell"><button class="pm-icon-btn" id="pmTransformBtn" title="선택 영역(없으면 레이어 그림)을 자유 각도로 회전하거나 크기 조절"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><g fill="#2b2210"><rect x="2" y="1" width="4" height="1"/><rect x="1" y="2" width="1" height="4"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="1" width="1" height="3"/><rect x="5" y="3" width="3" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="7" width="4" height="1"/><rect x="7" y="5" width="1" height="2"/></g></svg></button><span>변형</span></div>
+        <div class="pm-icon-cell"><button class="pm-icon-btn" id="pmSharpenBtn" title="선명하게: 흐릿한 중간색·반투명 픽셀을 정리해 경계를 또렷하게 (전/후 비교)"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="1" width="3" height="7" fill="#2b2210"/><rect x="5" y="1" width="3" height="7" fill="#fff3c4"/><rect x="4" y="1" width="1" height="7" fill="#c9302c"/><rect x="2" y="2" width="1" height="1" fill="#e9bd0c"/></svg></button><span>선명하게</span></div>
+        <div class="pm-icon-cell"><button class="pm-icon-btn" id="pmColorCleanupBtn2" title="색 정리: 거의 같아 보이는 색을 하나로 합치기"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="1" width="3" height="3" fill="#c9302c"/><rect x="1" y="5" width="3" height="3" fill="#d8423c"/><rect x="5" y="3" width="3" height="3" fill="#c9302c"/><rect x="4" y="2" width="1" height="1" fill="#2b2210"/><rect x="4" y="6" width="1" height="1" fill="#2b2210"/></svg></button><span>색정리</span></div>
       </div>
     </div>
+
+    <div class="header-group" id="ribbonAssist">
+      <span class="header-group-title">그리기 보조</span>
+      <div class="pm-tile-grid">
+        <button class="pm-toggle pm-tile" id="pmSymXBtn" title="좌우 대칭 그리기 (M)"><b><i class="pm-i" data-pm-icon="mirrorX" data-size="14"></i></b><span>좌우대칭</span><i>M</i></button>
+        <button class="pm-toggle pm-tile" id="pmSymYBtn" title="상하 대칭 그리기 (Shift+M)"><b><i class="pm-i" data-pm-icon="mirrorY" data-size="14"></i></b><span>상하대칭</span><i>⇧M</i></button>
+        <button class="pm-toggle pm-tile" id="pmPixelPerfectBtn" title="픽셀 퍼펙트: 1px 연필 선의 L자 군더더기 픽셀을 자동 제거 (P)"><b><i class="pm-i" data-pm-icon="pp" data-size="14"></i></b><span>픽셀퍼펙트</span><i>P</i></button>
+        <button class="pm-toggle pm-tile" id="pmTileBtn" title="타일 모드: 3×3 반복 미리보기 + 가장자리를 넘으면 반대편으로 이어 그리기 (T)"><b><i class="pm-i" data-pm-icon="tile" data-size="14"></i></b><span>타일모드</span><i>T</i></button>
+        <button class="pm-toggle pm-tile" id="pmAlphaLockBtn" title="현재 레이어 알파 잠금: 이미 칠해진 픽셀 위에만 그리기 (L)"><b><i class="pm-i" data-pm-icon="lock" data-size="14"></i></b><span>알파잠금</span><i>L</i></button>
+      </div>
+    </div>
+
     <div class="header-divider"></div>
 
     <div class="header-group" id="colorRibbonGroup" style="display: none;">
       <span class="header-group-title">색상 설정</span>
-      <div class="header-row" style="gap: 10px;">
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-          <div class="color-picker-wrapper" title="색상 선택">
+      <div class="pm-colorui">
+        <div class="pm-sw-stack">
+          <div class="color-picker-wrapper pm-sw pm-sw-sec" title="보조 색 (그라데이션 끝 색 · X로 주 색과 바꾸기)">
+            <input type="color" id="secondaryColorPicker" value="#000000">
+          </div>
+          <div class="color-picker-wrapper pm-sw pm-sw-pri" title="주 색">
             <input type="color" id="colorPicker" value="#ffffff">
           </div>
-          <span style="font-size: 9px; color: #aaa;">선택</span>
+          <button id="swapColorsBtn" class="pm-sw-swap" title="주 색 ⇄ 보조 색 (X)"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><g fill="currentColor"><rect x="1" y="1" width="5" height="1"/><rect x="5" y="0" width="1" height="3"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="2" width="1" height="5"/><rect x="6" y="6" width="3" height="1"/><rect x="7" y="7" width="1" height="1"/></g></svg></button>
         </div>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-          <label style="font-size: 9px; text-align: center;">투명도: <span id="alphaVal">0%</span></label>
-          <input type="range" id="alphaInput" min="10" max="100" value="100" style="width: 60px;">
+        <div class="pm-colorui-mid">
+          <button type="button" class="pm-hex" id="pmHexLabel" title="클릭하면 색 코드를 복사해요">#FFFFFF</button>
+          <div class="pm-opa" title="불투명도: 낮출수록 비쳐 보이게 칠해져요">
+            <span>불투명</span>
+            <input type="range" id="alphaInput" min="10" max="100" value="100">
+            <b id="alphaVal">100%</b>
+          </div>
         </div>
-        <div class="palette-10steps" id="palette10Steps"></div>
+        <div class="pm-colorui-ramp">
+          <div class="palette-10steps" id="palette10Steps" title="명암 10단계 · 클릭: 주 색 · 우클릭: 보조 색"></div>
+          <div class="pm-ramp-acts">
+            <label class="pm-hs-chip" title="어두운 단계는 푸른 쪽, 밝은 단계는 노란 쪽으로 색조를 살짝 돌려 더 자연스러운 명암을 만듭니다"><input type="checkbox" id="pmHueShiftCheck" checked><span>휴 시프트</span></label>
+            <button class="pm-ramp-add" id="pmRampToPalette" title="이 10단계 램프를 내 팔레트에 추가"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><g fill="currentColor"><rect x="4" y="1" width="1" height="7"/><rect x="1" y="4" width="7" height="1"/></g></svg>팔레트</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="header-group tool-ribbon-group" id="toolRibbonGroup">
       <span class="header-group-title" id="toolRibbonTitle">탐색/이동 옵션</span>
       <div class="header-row" id="toolRibbonContent">
-        <span style="color:#aaa;">선택된 도구 옵션 없음</span>
+        <span style="color:var(--c-muted);">선택된 도구 옵션 없음</span>
       </div>
     </div>
 
-    <div class="header-group" id="ribbonPageManage">
-      <span class="header-group-title">페이지 관리</span>
-      <button class="btn-apply" id="goGalleryBtn" title="새 창으로 갤러리 열기">내 갤러리로 이동</button>
-      <div class="header-row" style="gap: 6px;">
-        <button class="btn-apply" id="openNewWindowBtn" title="새 창으로 빈 캔버스 띄우기">빈 캔버스</button>
-        <button class="btn-apply" id="reloadPageBtn" title="페이지 새로고침">새로고침</button>
-      </div>
-      <div class="header-row maker-only" style="display:none; gap: 6px;">
-        <select id="sendMakerKind" title="맵 메이커에서 쓸 방식"><option value="tile">타일셋</option><option value="sprite">스프라이트</option></select>
-        <button class="btn-apply" id="sendMakerBtn" title="지금 그림을 던전 맵 메이커로 바로 보냅니다">🎮 맵 메이커로 보내기</button>
-      </div>
-    </div>
   </header>
 
   <div class="workspace-wrapper">
     <div class="workspace">
       <div style="position: absolute; top: -5px; right: 350px; z-index: 20;">
-        <button id="toggleHeaderBtn" title="상단 리본 접기/펼치기" style="background: #444; border: 1px solid #444; color: #fff; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; width: 70px;">▲ </button>
+        <button id="toggleHeaderBtn" title="상단 리본 접기/펼치기" style="background: var(--c-panel-2); border: 1px solid var(--c-panel-2); color: var(--c-strong); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; width: 70px;">▲ </button>
       </div>
 
       <div class="mini-nav-toolbar">
-        <button class="nav-btn" id="handToolBtn" title="손 도구 (A)"><img src="../Asset/subTool1.png" style="width: 20px; height: 20px;" alt="Hand Tool"></button>
-        <button class="nav-btn" id="selectToolBtn" title="선택 도구 (S)"><img src="../Asset/subTool2.png" style="width: 20px; height: 20px;" alt="Select Tool"></button>
-        <button class="nav-btn" id="moveToolBtn" title="이동 도구 (D)"><img src="../Asset/subTool3.png" style="width: 20px; height: 20px;" alt="Move Tool"></button>
+        <button class="nav-btn" id="handToolBtn" title="손 도구 (Q)"><img src="../Asset/subTool1.png" style="width: 20px; height: 20px;" alt="Hand Tool"></button>
+        <button class="nav-btn" id="selectToolBtn" title="선택 도구 (W)"><img src="../Asset/subTool2.png" style="width: 20px; height: 20px;" alt="Select Tool"></button>
+        <button class="nav-btn" id="moveToolBtn" title="이동 도구 (E)"><img src="../Asset/subTool3.png" style="width: 20px; height: 20px;" alt="Move Tool"></button>
         <div class="drag-handle">=</div>
       </div>
 
       <div class="sidebar sidebar-left">
         <span class="section-title">도구</span>
         <div class="tool-group">
-          <button class="tool-btn active" id="pencilBtn" title="연필 (1)"><img src="../Asset/tool1.png" style="width: 25px; height: 25px;" alt="Pencil"></button>
-          <button class="tool-btn" id="lineBtn" title="직선 도구 (2)"><img src="../Asset/tool2.png" style="width: 25px; height: 25px;" alt="Line"></button>
-          <button class="tool-btn" id="bucketBtn" title="채우기 (3)"><img src="../Asset/tool3.png" style="width: 25px; height: 25px;" alt="Bucket"></button>
-          <button class="tool-btn" id="eraserBtn" title="지우개 (Q)"><img src="../Asset/tool4.png" style="width: 25px; height: 25px;" alt="Eraser"></button>
-          <button class="tool-btn" id="shapeBtn" title="도형 그리기 (W)"><img src="../Asset/tool5.png" style="width: 25px; height: 25px;" alt="Shape"></button>
-          <button class="tool-btn" id="eyedropperBtn" title="스포이드 (E)"><img src="../Asset/tool6.png" style="width: 25px; height: 25px;" alt="Eyedropper"></button>
-          <button class="tool-btn" id="lightBtn" title="빛 (F)"><svg width="25" height="25" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-label="Light"><g fill="#ffe680"><rect x="6" y="0" width="1" height="2"/><rect x="6" y="11" width="1" height="2"/><rect x="0" y="6" width="2" height="1"/><rect x="11" y="6" width="2" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="4" y="3" width="5" height="7"/><rect x="3" y="4" width="7" height="5"/></g><rect x="5" y="5" width="2" height="2" fill="#fff"/></svg></button>
+          <span class="tool-group-label">그리기</span>
+          <button class="tool-btn active" id="pencilBtn" data-key="1" title="연필 (1)"><img src="../Asset/tool1.png" style="width: 25px; height: 25px;" alt="Pencil"></button>
+          <button class="tool-btn" id="lineBtn" data-key="2" title="직선 도구 (2)"><img src="../Asset/tool2.png" style="width: 25px; height: 25px;" alt="Line"></button>
+          <button class="tool-btn" id="eraserBtn" data-key="3" title="지우개 (3)"><img src="../Asset/tool4.png" style="width: 25px; height: 25px;" alt="Eraser"></button>
+          <button class="tool-btn" id="shapeBtn" data-key="4" title="도형 그리기 (4)"><img src="../Asset/tool5.png" style="width: 25px; height: 25px;" alt="Shape"></button>
+          <div class="tool-sep"></div>
+          <span class="tool-group-label">채색</span>
+          <button class="tool-btn" id="bucketBtn" data-key="A" title="채우기 (A) · 투명 색이면 투명으로 채우기"><img src="../Asset/tool3.png" style="width: 25px; height: 25px;" alt="Bucket"></button>
+          <button class="tool-btn" id="pmGradientBtn" data-key="S" title="그라데이션 (S): 주 색 → 보조 색, 디더링"><svg width="25" height="25" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-label="Gradient"><rect x="0" y="0" width="8" height="8" fill="#3a3a6a"/><g fill="#ffd36b"><rect x="6" y="0" width="2" height="8"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/></g></svg></button>
+          <button class="tool-btn" id="pmShadeBtn" data-key="D" title="쉐이딩 (D): 칠한 색을 한 단계 어둡게 (Shift: 밝게)"><svg width="25" height="25" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-label="Shade"><rect x="1" y="1" width="6" height="6" fill="#7fb0ff"/><rect x="4" y="1" width="3" height="6" fill="#4a6fc0"/><rect x="5" y="3" width="2" height="4" fill="#2c3f7a"/><rect x="1" y="1" width="2" height="2" fill="#c9e0ff"/></svg></button>
+          <button class="tool-btn" id="lightBtn" data-key="F" title="빛 (F)"><svg width="25" height="25" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-label="Light"><g fill="#ffe680"><rect x="6" y="0" width="1" height="2"/><rect x="6" y="11" width="1" height="2"/><rect x="0" y="6" width="2" height="1"/><rect x="11" y="6" width="2" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="4" y="3" width="5" height="7"/><rect x="3" y="4" width="7" height="5"/></g><rect x="5" y="5" width="2" height="2" fill="#fff"/></svg></button>
+          <div class="tool-sep"></div>
+          <span class="tool-group-label">색</span>
+          <button class="tool-btn" id="eyedropperBtn" data-key="R" title="스포이드 (R · 그리기 중 우클릭) · 빈 칸을 찍으면 투명"><img src="../Asset/tool6.png" style="width: 25px; height: 25px;" alt="Eyedropper"></button>
         </div>
       </div>
 
@@ -140,6 +132,8 @@
         <button class="toggle-settings-btn" id="toggleSettingsBtn" title="저장"><img src="../Asset/save.png" style="width: 30px; height: 30px;" alt="Settings"></button>
         <button class="toggle-settings-btn" id="togglePostBtn" title="설정"><img src="../Asset/setting.png" style="width: 23px; height: 25px;" alt="Settings"></button>
         <button class="toggle-settings-btn" id="togglePostProcessBtn" title="후처리"><img src="../Asset/AfterEffect.png" style="width: 33px; height: 35px;" alt="Settings"></button>
+        <button class="toggle-settings-btn pm-page-toggle" id="togglePagePanelBtn" title="페이지 관리 (갤러리 · 빈 캔버스 · 새로고침)"><img src="../Asset/page.png" style="width: 30px; height: 30px; image-rendering: pixelated;" alt="페이지 관리"></button>
+        <button class="toggle-settings-btn help-open-btn" id="helpOpenBtn" title="기능 사용법 영상 (F1 / ?)">?</button>
 
         <div class="divider" style="margin-top: 20px;"></div>
         <span class="section-title">레이어</span>
@@ -149,65 +143,115 @@
         </div>
       </div>
 
-      <div class="settings-panel collapsed" id="postPanel">
-        <span class="section-title">배경 패턴</span>
-        <div class="panel-group">
+      <div class="settings-panel collapsed pm-settings" id="postPanel">
+        <div class="pm-set-head"><span>설정</span></div>
+
+        <section class="pm-card" data-card="theme">
+          <div class="pm-card-title">테마 <small>프로그램 전체 색</small></div>
+          <div class="pm-card-body">
+            <div class="pm-theme-grid" id="pmThemeGrid">
+              <button class="pm-theme" data-theme="dark" title="다크 (기본)"><i style="--a:#25252b;--b:#141417;--c:#e9bd0c"></i><span>다크</span></button>
+              <button class="pm-theme" data-theme="gray" title="그레이"><i style="--a:#46464d;--b:#2f2f34;--c:#ffcf3a"></i><span>그레이</span></button>
+              <button class="pm-theme" data-theme="purple" title="퍼플"><i style="--a:#271f34;--b:#140f1c;--c:#c79bff"></i><span>퍼플</span></button>
+              <button class="pm-theme" data-theme="sky" title="스카이블루"><i style="--a:#ecf5fc;--b:#cde2f2;--c:#2b8fd9"></i><span>스카이</span></button>
+              <button class="pm-theme" data-theme="white" title="화이트"><i style="--a:#f7f7f9;--b:#e3e3e9;--c:#e0a800"></i><span>화이트</span></button>
+              <button class="pm-theme pm-theme-aero" data-theme="aero" title="프루티거 에어로"><i style="--a:#bfe8ff;--b:#9be07a;--c:#1e9be0"></i><span>에어로</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pm-card" data-card="canvas">
+          <div class="pm-card-title">캔버스 크기 <small id="pmCanvasSizeInfo"></small></div>
+          <div class="pm-card-body">
+            <div class="pm-size-row">
+              <label class="drag-label" for="widthInput" title="좌우로 드래그해도 조절돼요">가로</label>
+              <input type="number" id="widthInput" value="32" min="2" max="256">
+              <button id="aspectLockBtn" title="가로세로 비율 고정"></button>
+              <label class="drag-label" for="heightInput" title="좌우로 드래그해도 조절돼요">세로</label>
+              <input type="number" id="heightInput" value="32" min="2" max="256">
+            </div>
+            <div class="pm-size-presets">
+              <button data-size="16">16</button><button data-size="32">32</button><button data-size="48">48</button><button data-size="64">64</button><button data-size="128">128</button>
+            </div>
+            <button class="pm-wide-btn" id="applySizeBtn">크기 적용</button>
+          </div>
+        </section>
+
+        <section class="pm-card" data-card="bg">
+          <div class="pm-card-title">배경 패턴</div>
+          <div class="pm-card-body">
           <div class="bg-switcher">
             <div class="bg-opt bg-style-1" data-bg="bg-style-1" title="밝음"></div>
             <div class="bg-opt bg-style-2" data-bg="bg-style-2" title="중간"></div>
             <div class="bg-opt bg-style-3" data-bg="bg-style-3" title="어두움"></div>
             <div class="bg-opt bg-style-4 active" data-bg="bg-style-4" title="매우 어두움"></div>
           </div>
-        </div>
-        <div class="divider" style="margin: 10px 0;"></div>
-        <span class="section-title">어니언 스키닝 색상</span>
-        <div class="panel-group" style="flex-direction: row; align-items: center; gap: 18px;">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
-            <label style="font-size: 11px; color: #aaa;">이전 프레임</label>
-            <div class="color-picker-wrapper" title="이전 프레임 미리보기 색상">
-              <input type="color" id="onionPrevColorInput" value="#ff0000">
+          </div>
+        </section>
+
+        <section class="pm-card" data-card="onion">
+          <div class="pm-card-title">어니언 스키닝 색상</div>
+          <div class="pm-card-body">
+          <div class="pm-swatch-row">
+            <div class="pm-swatch-card" title="이전 프레임 미리보기 색상">
+              <div class="color-picker-wrapper"><input type="color" id="onionPrevColorInput" value="#ff0000"></div>
+              <span>이전</span>
+            </div>
+            <div class="pm-swatch-card" title="다음 프레임 미리보기 색상">
+              <div class="color-picker-wrapper"><input type="color" id="onionNextColorInput" value="#0000ff"></div>
+              <span>다음</span>
             </div>
           </div>
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
-            <label style="font-size: 11px; color: #aaa;">다음 프레임</label>
-            <div class="color-picker-wrapper" title="다음 프레임 미리보기 색상">
-              <input type="color" id="onionNextColorInput" value="#0000ff">
-            </div>
           </div>
-        </div>
-        <div class="divider" style="margin: 10px 0;"></div>
-        <span class="section-title">상단 리본 표시</span>
-        <div class="panel-group" style="gap: 6px;">
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:#ccc;">
-            <input type="checkbox" id="toggleRibbonCanvasSettings" checked> 캔버스 설정
-          </label>
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:#ccc;">
-            <input type="checkbox" id="toggleRibbonAnimation" checked> 애니메이션
-          </label>
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:#ccc;">
-            <input type="checkbox" id="toggleRibbonEditAlign" checked> 편집 / 정렬
-          </label>
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:#ccc;">
-            <input type="checkbox" id="toggleRibbonPageManage" checked> 페이지 관리
-          </label>
-        </div>
-        <div class="divider" style="margin: 10px 0;"></div>
-        <button class="btn-project" id="previewModalBtn" style="background:#2e7d32; color:#fff; border-color:#388e3c;">미리보기 재생</button>
+        </section>
+
+        <section class="pm-card" data-card="ribbon">
+          <div class="pm-card-title">상단 리본 표시 <small>눌러서 켜기/끄기</small></div>
+          <div class="pm-card-body">
+          <div class="pm-chip-grid">
+            <label class="pm-chip-toggle"><input type="checkbox" id="toggleRibbonEditAlign" checked><span>편집 / 정렬</span></label>
+            <label class="pm-chip-toggle"><input type="checkbox" id="toggleRibbonAssist" checked><span>그리기 보조</span></label>
+          </div>
+          </div>
+        </section>
+
+        <section class="pm-card" data-card="ref">
+          <div class="pm-card-title">참조 이미지 <small>밑그림</small></div>
+          <div class="pm-card-body">
+          <button class="pm-ref-drop" id="pmRefLoadBtn" title="클릭하거나 이미지를 끌어다 놓으세요">
+            <img id="pmRefThumb" alt="">
+            <span class="pm-ref-empty"><b><i class="pm-i" data-pm-icon="image" data-size="18"></i></b>이미지 불러오기<small>클릭 또는 끌어다 놓기</small></span>
+          </button>
+          <div class="pm-range-row">
+            <span>투명도</span>
+            <input type="range" id="pmRefOpacity" min="5" max="100" value="50">
+            <span id="pmRefOpacityVal">50%</span>
+          </div>
+          <div class="pm-ref-actions">
+            <label class="pm-switch"><input type="checkbox" id="pmRefOnTop"><i></i><span>그림 위에 표시</span></label>
+            <button class="pm-text-btn" id="pmRefClearBtn" title="참조 이미지 치우기">제거</button>
+          </div>
+          <p class="pm-note">저장·내보내기에는 포함되지 않아요.</p>
+          <input type="file" id="pmRefFile" accept="image/*" style="display:none;">
+          </div>
+        </section>
+
+        <button class="pm-wide-btn" id="previewModalBtn">▶ 미리보기 재생</button>
         <div style="text-align: center; margin-top: 4px;">
-          <span id="changelogModalBtn" style="font-size: 11px; color: #aaaaaa; text-decoration: underline; cursor: pointer;">업데이트 내역 보기</span>
+          <span id="changelogModalBtn" style="font-size: 11px; color: var(--c-muted); text-decoration: underline; cursor: pointer;">업데이트 내역 보기</span>
         </div>
-        <div style="color: #727272; text-align: center; margin-top: 20px; margin-bottom: 10px; font-size: 12px;">
-          <span style="font-weight: bold; color: #e9bd0c;">픽셀냐옹</span><br>
+        <div style="color: var(--c-muted); text-align: center; margin-top: 20px; margin-bottom: 10px; font-size: 12px;">
+          <span style="font-weight: bold; color: var(--c-accent-text);">픽셀냐옹</span><br>
           개발: Thaniya Project<br>
           Email: architect0507@naver.com<br><br>
-          Version: 3.0.0
+          Version: 3.1.0
         </div>
       </div>
 
       <div class="settings-panel collapsed" id="postProcessPanel">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span class="section-title">후처리</span>
-          <button id="resetPostBtn" style="font-size: 9px; padding: 2px 6px; background: #444; border: 1px solid #666; border-radius: 3px; color: #aaa; cursor: pointer;">초기화</button>
+          <button id="resetPostBtn" style="font-size: 9px; padding: 2px 6px; background: var(--c-panel-2); border: 1px solid var(--c-line); border-radius: 3px; color: var(--c-muted); cursor: pointer;">초기화</button>
         </div>
         <div class="panel-group">
           <label>밝기 <span id="brightnessVal">100%</span></label>
@@ -227,6 +271,33 @@
         </div>
       </div>
 
+      <div class="settings-panel collapsed pm-settings" id="pagePanel">
+        <div class="pm-set-head"><span>페이지 관리</span></div>
+        <div id="ribbonPageManage" class="pm-page-list">
+          <section class="pm-card" data-card="page-nav">
+            <div class="pm-card-title">이동</div>
+            <div class="pm-card-body">
+              <button class="pm-page-btn" id="goGalleryBtn" title="새 창으로 갤러리 열기"><i><i class="pm-i" data-pm-icon="image" data-size="16"></i></i><span><b>내 갤러리</b><small>저장한 작품 모아보기 · 새 창</small></span></button>
+            </div>
+          </section>
+          <section class="pm-card" data-card="page-work">
+            <div class="pm-card-title">작업</div>
+            <div class="pm-card-body">
+              <button class="pm-page-btn" id="openNewWindowBtn" title="새 창으로 빈 캔버스 띄우기"><i><i class="pm-i" data-pm-icon="plus" data-size="16"></i></i><span><b>빈 캔버스</b><small>새 창에서 새 작업 시작</small></span></button>
+              <button class="pm-page-btn" id="reloadPageBtn" title="페이지 새로고침"><i><i class="pm-i" data-pm-icon="reload" data-size="16"></i></i><span><b>새로고침</b><small>저장 안 한 작업은 사라질 수 있어요</small></span></button>
+            </div>
+          </section>
+          <section class="pm-card maker-only" data-card="page-maker" style="display:none;">
+            <div class="pm-card-title">던전 맵 메이커</div>
+            <div class="pm-card-body">
+              <select id="sendMakerKind" title="맵 메이커에서 쓸 방식"><option value="tile">타일셋</option><option value="sprite">스프라이트</option></select>
+              <button class="pm-wide-btn" id="sendMakerBtn" title="지금 그림을 던전 맵 메이커로 바로 보냅니다"><i class="pm-i" data-pm-icon="gamepad" data-size="14"></i> 맵 메이커로 보내기</button>
+            </div>
+          </section>
+          <p class="pm-note pm-page-note">작업은 <b>저장</b>(디스켓 버튼)에서 갤러리나 파일로 남길 수 있어요.</p>
+        </div>
+      </div>
+
       <div class="settings-panel collapsed" id="settingsPanel">
         <span class="section-title">커뮤니티</span>
         <button class="btn-share" id="shareArtBtn">내 갤러리에 작품 저장</button>
@@ -234,7 +305,7 @@
         <div class="divider" style="margin-top: 15px;"></div>
         <span class="section-title">프로젝트 저장/열기</span>
         <button class="btn-project" id="saveProjectBtn">프로젝트 파일 저장 (.pix)</button>
-        <button class="btn-project" id="loadProjectBtn" style="background:#4a4a4a; color:#fff; border-color:#666;">프로젝트 파일 열기</button>
+        <button class="btn-project" id="loadProjectBtn" style="background:var(--c-panel-2); color:var(--c-strong); border-color:var(--c-line);">프로젝트 파일 열기</button>
         <input type="file" id="projectFileInput" accept=".pix,.json" style="display: none;">
 
         <div class="divider" style="margin-top: 20px;"></div>
@@ -261,15 +332,39 @@
         <button class="btn-save-main" id="saveBtn">통합 PNG 저장</button>
         <button class="btn-save-sub" id="saveSeparateBtn">개별 프레임 저장</button>
         <button class="btn-save-gif" id="saveGifBtn">GIF 애니메이션 저장</button>
-        <button class="btn-share maker-only" id="sendMakerBtn2" style="display:none;">🎮 맵 메이커로 보내기</button>
+        <button class="btn-share maker-only" id="sendMakerBtn2" style="display:none;"><i class="pm-i" data-pm-icon="gamepad" data-size="14"></i> 맵 메이커로 보내기</button>
       </div>
     </div>
 
     <div class="bottom-frame-panel" id="bottomFramePanel">
-      <span class="frame-panel-title">
-        프레임
-        <button class="panel-toggle-btn" id="toggleBottomBtn" title="프레임창 접기/펼치기">▼</button>
-      </span>
+      <div class="pm-frame-tools" role="toolbar" aria-label="프레임 도구">
+        <span class="pm-ft-label" title="프레임"><i class="pm-i" data-pm-icon="frames" data-size="13"></i></span>
+        <button class="pm-ft-btn" id="toggleBottomBtn" title="프레임 줄 접기/펼치기"><i class="pm-i" data-pm-icon="down" data-size="11"></i></button>
+        <span class="pm-ft-sep"></span>
+        <button class="pm-ft-btn pm-ft-play" id="playBtn" title="재생"><i class="pm-i" data-pm-icon="play" data-size="12"></i></button>
+        <button class="pm-ft-btn pm-ft-set" id="pmAnimSettingsBtn" title="애니메이션 설정: FPS · 구간 · 핑퐁 · 어니언 스키닝 · 링크"><i class="pm-i" data-pm-icon="gear" data-size="12"></i><b id="pmAnimSummary">6fps</b></button>
+      </div>
+      <div id="pmAnimPanel" class="pm-anim-panel" role="dialog" aria-label="애니메이션 설정">
+        <div class="pm-ap-head"><span><i class="pm-i" data-pm-icon="frames" data-size="14"></i> 애니메이션 설정</span><button class="pm-ap-x" id="pmAnimPanelClose" title="닫기 (Esc)"><i class="pm-i" data-pm-icon="close" data-size="11"></i></button></div>
+        <div class="pm-ap-grid">
+          <section class="pm-card">
+            <div class="pm-card-title">재생</div>
+            <div class="pm-ap-row"><label class="drag-label" for="fpsInput" title="좌우로 드래그해도 조절돼요">FPS</label><input type="number" id="fpsInput" value="6" min="1" max="24"><span class="pm-ap-hint">프레임별 길이는 <i class="pm-i" data-pm-icon="timer" data-size="10"></i> 버튼</span></div>
+            <div class="pm-ap-row"><label>구간</label><select id="pmTagSelect" title="재생·미리보기·GIF 저장에 쓸 구간"></select></div>
+            <div class="pm-ap-row"><label class="pm-switch" title="끝까지 간 뒤 거꾸로 돌아오며 반복"><input type="checkbox" id="pmPingPong"><i></i><span><i class="pm-i" data-pm-icon="pingpong" data-size="11"></i> 핑퐁 재생</span></label></div>
+          </section>
+          <section class="pm-card">
+            <div class="pm-card-title">어니언 스키닝 <small>앞뒤 프레임 비쳐 보기</small></div>
+            <div class="pm-range-row"><span>이전</span><input type="range" id="prevOpacityInput" min="0" max="100" value="30"><span id="prevOpacityVal">30%</span></div>
+            <div class="pm-range-row"><span>다음</span><input type="range" id="nextOpacityInput" min="0" max="100" value="30"><span id="nextOpacityVal">30%</span></div>
+          </section>
+          <section class="pm-card pm-ap-actions">
+            <div class="pm-card-title">구간 · 링크</div>
+            <button class="pm-page-btn" id="pmTagManagerBtn" title="프레임을 드래그해 구간을 만들고 이름·범위·색을 편집"><i><i class="pm-i" data-pm-icon="tag" data-size="16"></i></i><span><b>구간 관리</b><small>idle · walk 같은 구간 편집</small></span></button>
+            <button class="pm-page-btn pm-ic-btn" id="pmLinkDupBtn" title="현재 프레임을 링크 복제: 한쪽을 고치면 다른 쪽도 같이 바뀜"><i><i class="pm-i" data-pm-icon="link" data-size="16"></i></i><span><b>링크 복제</b><small>그림을 공유하는 프레임 추가</small></span></button>
+          </section>
+        </div>
+      </div>
       <div class="frame-horizontal-list" id="frameListContainer" style="display: flex; align-items: center; gap: 12px; overflow-x: auto; padding: 6px 0; flex: 1;">
         <div id="frameList" style="display: flex; align-items: center; gap: 12px;"></div>
         <button class="btn-add-item" id="addFrameBtn" title="새 프레임 추가">+</button>
@@ -278,31 +373,54 @@
   </div>
 
   <div id="previewModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: none; z-index: 9999; flex-direction: column; justify-content: center; align-items: center; gap: 16px;">
-    <div style="display: flex; gap: 10px; align-items: center; background: #222; padding: 8px 16px; border-radius: 8px; border: 1px solid #444;">
-      <span style="color:#fff; font-size:12px; font-weight:bold;">배경 전환:</span>
-      <button id="modalBgGray" style="background:#777; color:#fff; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:11px;">회색</button>
+    <div style="display: flex; gap: 10px; align-items: center; background: var(--c-deep); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--c-panel-2);">
+      <span style="color:var(--c-strong); font-size:12px; font-weight:bold;">배경 전환:</span>
+      <button id="modalBgGray" style="background:#777; color:var(--c-strong); border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:11px;">회색</button>
       <button id="modalBgWhite" style="background:#fff; color:#000; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:11px;">흰색</button>
       <button id="modalBgBlack" style="background:#000; color:#fff; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:11px;">검은색</button>
-      <div style="width:1px; height:16px; background:#555; margin:0 4px;"></div>
-      <label style="color:#aaa; font-size:11px; cursor:pointer; background:#444; padding:4px 8px; border-radius:4px;">
+      <div style="width:1px; height:16px; background:var(--c-panel-2); margin:0 4px;"></div>
+      <label style="color:var(--c-muted); font-size:11px; cursor:pointer; background:var(--c-panel-2); padding:4px 8px; border-radius:4px;">
         커스텀 배경 첨부 <input type="file" id="modalBgFile" accept="image/*" style="display: none;">
       </label>
-      <button id="modalBgClear" style="background:#555; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">이미지 제거</button>
+      <button id="modalBgClear" style="background:var(--c-panel-2); color:var(--c-strong); border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">이미지 제거</button>
     </div>
     
     <div id="modalCanvasWrapper" style="position: relative; padding: 20px; border-radius: 8px; background-color: #777; background-size: cover; background-position: center; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 30px rgba(0,0,0,0.8);">
       <canvas id="previewModalCanvas" style="image-rendering: pixelated; max-width: 80vw; max-height: 70vh;"></canvas>
     </div>
 
-    <button id="closePreviewModal" style="background:#d9534f; color:#fff; border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">미리보기 닫기</button>
+    <button id="closePreviewModal" style="background:#d9534f; color:var(--c-strong); border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">미리보기 닫기</button>
   </div>
 
   <div id="changelogModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: none; z-index: 9999; flex-direction: column; justify-content: center; align-items: center; gap: 16px;">
-    <div style="background: #2b2b2b; border: 1px solid #555; border-radius: 8px; padding: 24px; width: 420px; max-height: 70vh; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 12px;">
-      <span style="font-size: 15px; font-weight: bold; color: #e9bd0c; text-align: center; margin-bottom: 4px;">업데이트 내역</span>
-      <div style="font-size: 12px; line-height: 1.5; color: #ccc; display: flex; flex-direction: column; gap: 10px;">
+    <div style="background: #2b2b2b; border: 1px solid var(--c-panel-2); border-radius: 8px; padding: 24px; width: 420px; max-height: 70vh; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 12px;">
+      <span style="font-size: 15px; font-weight: bold; color: var(--c-accent-text); text-align: center; margin-bottom: 4px;">업데이트 내역</span>
+      <div style="font-size: 12px; line-height: 1.5; color: var(--c-text); display: flex; flex-direction: column; gap: 10px;">
         <div>
-          <strong style="color: #fff;">v3.0.0</strong>
+          <strong style="color: var(--c-strong);">v3.1.0</strong>
+          <ul style="padding-left: 18px; margin-top: 2px;">
+            <li>그리기 보조 추가 - 좌우/상하 대칭(M, Shift+M), 픽셀 퍼펙트(P), 타일 모드(T), 레이어 알파 잠금(L)</li>
+            <li>보조 색 추가 - X로 주/보조 색 교체, 그라데이션 끝 색</li>
+            <li>단축키 정리 - 그리기 1·2·3·4, 도구 Q·W·E, 채색 A·S·D·F, 스포이드 R 또는 우클릭, 화면 초기화 0</li>
+            <li>선명하게: 흐릿한 중간색·반투명 픽셀을 이웃 색으로 정리해 경계를 또렷하게 (전/후 비교 · 바뀐 곳 표시)</li>
+            <li>스포이드로 빈 칸을 찍으면 투명 선택 - 투명으로 칠하면 지워지고 채우기는 투명으로 채움</li>
+            <li>그라데이션 도구(S, 디더링)와 쉐이딩 도구(D) 추가</li>
+            <li>연필·직선·도형·채우기에 디더링 패턴 옵션 추가</li>
+            <li>채우기: 같은 색 전체 바꾸기(색 교체), 모든 프레임에 한 번에 적용</li>
+            <li>선택 도구: 올가미/마법봉/같은 색 선택, Shift 더하기·Alt 빼기, 전체(Ctrl+A)·반전(Ctrl+Shift+I)·해제(Ctrl+D)</li>
+            <li>선택 영역을 연필 브러시로 쓰는 사용자 브러시</li>
+            <li>팔레트: 프리셋(PICO-8, Endesga 32 등), 내 팔레트 저장, .hex/.gpl/.txt/.pal 불러오기·내보내기</li>
+            <li>10단계 램프에 휴 시프트 적용 옵션</li>
+            <li>애니메이션: 프레임별 길이(시계 버튼), 구간(태그), 핑퐁 재생, 링크 프레임</li>
+            <li>레이어: 블렌드 모드, 아래 레이어와 병합. 내보내기에 레이어 투명도/효과 반영</li>
+            <li>참조 이미지(밑그림) 띄우기, 외곽선 자동 추가, 자유 각도 회전(RotSprite)·크기 조절</li>
+            <li>팔레트 '색 정리' - 비슷한 색을 하나로 합치기 (전/후 비교, 강도 조절)</li>
+            <li>기능 사용법 창 추가 - 오른쪽 ? 버튼 또는 F1 / ? 키. 기능마다 마우스 동작이 보이는 데모 영상 재생</li>
+            <li>[ ] 키로 브러시 두께 조절, Ctrl+Y 다시 실행이 그림 수정에도 제대로 동작하도록 수정</li>
+          </ul>
+        </div>
+        <div>
+          <strong style="color: var(--c-strong);">v3.0.0</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>갤러리 페이지 픽셀 아트 스타일로 전면 개편 - 작품 검색 및 정렬(최신순/오래된순/이름순) 기능 추가</li>
             <li>갤러리 카드에 캔버스 크기와 프레임 수 표시 추가</li>
@@ -316,7 +434,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v2.2.0</strong>
+          <strong style="color: var(--c-strong);">v2.2.0</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>캔버스 설정영역의 배경 패변 변경 기능 설정 토글로 이동</li>
             <li>캔버스 설정영역에 가로세로 변경 잠금 버튼 추가 </li>
@@ -327,7 +445,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v2.1.0</strong>
+          <strong style="color: var(--c-strong);">v2.1.0</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>캔버스의 팔레트 패널 추가 - 사용중인 색상 자동 즐겨찾기</li>
             <li>선택도구로 영역 지정 이후 캔버스를 수정하면 자동으로 영역 지정이 취소되도록 개선</li>
@@ -337,7 +455,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v2.0.2</strong>
+          <strong style="color: var(--c-strong);">v2.0.2</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>캔버스 내에서 포인터 모양을 점으로 변경</li>
             <li>클립아트 자료 불러오기 버튼 위치가 유연하게 바뀌도록 개선</li>
@@ -345,7 +463,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v2.0.1</strong>
+          <strong style="color: var(--c-strong);">v2.0.1</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>상단 리본의 input상자 클릭 시 자동선택 되도록 개선</li>
             <li>프레임간 이동 단축키 추가 (Z키, C키)</li>
@@ -354,7 +472,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v2.0.0</strong>
+          <strong style="color: var(--c-strong);">v2.0.0</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>갤러리 페이지/작품 페이지 추가</li>
             <li>온라인 작품 저장 기능 추가</li>
@@ -364,7 +482,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v1.2.3</strong>
+          <strong style="color: var(--c-strong);">v1.2.3</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>드로잉 중 선이 끊어지는 문제 해결</li>
             <li>업데이트 내역 보기 추가</li>
@@ -372,7 +490,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v1.2.2</strong>
+          <strong style="color: var(--c-strong);">v1.2.2</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>저장 관련 문제 해결</li>
             <li>미리보기 기본 설정 배경색을 회색으로 변경</li>
@@ -380,7 +498,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v1.2.1</strong>
+          <strong style="color: var(--c-strong);">v1.2.1</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>Ctrl+C, Ctrl+V, Ctrl+Z가 비정상적으로 작동되는 문제 해결</li>
             <li>선택영역 지정 후 Delete 또는 BackSpace키를 통한 삭제 기능 제공</li>
@@ -389,7 +507,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v1.2.0</strong>
+          <strong style="color: var(--c-strong);">v1.2.0</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>후처리 패널의 아이콘 화질개선</li>
             <li>미니 네비게이션 툴바 드래그로 이동 가능하도록 개선</li>
@@ -397,7 +515,7 @@
           </ul>
         </div>
         <div>
-          <strong style="color: #fff;">v1.1.0</strong>
+          <strong style="color: var(--c-strong);">v1.1.0</strong>
           <ul style="padding-left: 18px; margin-top: 2px;">
             <li>저장 패널에서 후처리 기능을 독립적인 패널로 분리</li>
             <li>미리보기 기능 추가 / 상단 리본 접기&펼치기 기능 추가</li>
@@ -406,74 +524,83 @@
         </div>
       </div>
     </div>
-    <button id="closeChangelogModal" style="background:#d9534f; color:#fff; border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">닫기</button>
+    <button id="closeChangelogModal" style="background:#d9534f; color:var(--c-strong); border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">닫기</button>
   </div>
 
   <div id="splitImageModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); display: none; z-index: 9999; justify-content: center; align-items: center;">
-    <div style="background: #333; border: 1px solid #555; border-radius: 10px; padding: 20px; width: 320px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.8);">
-      <span style="font-size: 13px; font-weight: bold; color: #e9bd0c; text-align: center;">이미지 분할 및 첨부 설정</span>
+    <div style="background: var(--c-panel); border: 1px solid var(--c-panel-2); border-radius: 10px; padding: 20px; width: 320px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.8);">
+      <span style="font-size: 13px; font-weight: bold; color: var(--c-accent-text); text-align: center;">이미지 분할 및 첨부 설정</span>
       <div style="display: flex; flex-direction: column; gap: 4px;">
-        <label style="font-size: 11px; color: #aaa;">가로 크기 (px):</label>
-        <input type="number" id="splitTargetWidth" value="16" min="1" max="1024" style="background:#1e1e1e; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; font-size:12px;">
-        <span id="splitOriginalSizeInfo" style="font-size: 9px; color: #777;">원본: 0 x 0 px</span>
+        <label style="font-size: 11px; color: var(--c-muted);">가로 크기 (px):</label>
+        <input type="number" id="splitTargetWidth" value="16" min="1" max="1024" style="background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:6px; border-radius:4px; font-size:12px;">
+        <span id="splitOriginalSizeInfo" style="font-size: 9px; color: var(--c-muted);">원본: 0 x 0 px</span>
       </div>
       <div style="display: flex; gap: 10px;">
         <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
-          <label style="font-size: 11px; color: #aaa;">가로 등분 (Col):</label>
-          <input type="number" id="splitColsInput" value="1" min="1" max="64" style="background:#1e1e1e; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; font-size:12px; text-align:center;">
+          <label style="font-size: 11px; color: var(--c-muted);">가로 등분 (Col):</label>
+          <input type="number" id="splitColsInput" value="1" min="1" max="64" style="background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:6px; border-radius:4px; font-size:12px; text-align:center;">
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
-          <label style="font-size: 11px; color: #aaa;">세로 등분 (Row):</label>
-          <input type="number" id="splitRowsInput" value="1" min="1" max="64" style="background:#1e1e1e; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; font-size:12px; text-align:center;">
+          <label style="font-size: 11px; color: var(--c-muted);">세로 등분 (Row):</label>
+          <input type="number" id="splitRowsInput" value="1" min="1" max="64" style="background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:6px; border-radius:4px; font-size:12px; text-align:center;">
         </div>
       </div>
       <div style="display: flex; gap: 8px; margin-top: 6px;">
-        <button id="cancelSplitBtn" style="flex:1; background:#555; border:none; color:#fff; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
-        <button id="confirmSplitBtn" style="flex:1; background:#0e639c; border:none; color:#fff; padding:8px; border-radius:4px; cursor:pointer; font-size:12px; font-weight:bold;">첨부 및 분할</button>
+        <button id="cancelSplitBtn" style="flex:1; background:var(--c-panel-2); border:none; color:var(--c-strong); padding:8px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
+        <button id="confirmSplitBtn" style="flex:1; background:#0e639c; border:none; color:var(--c-strong); padding:8px; border-radius:4px; cursor:pointer; font-size:12px; font-weight:bold;">첨부 및 분할</button>
       </div>
     </div>
   </div>
 
   <!-- 레이어 개별 수정 모달 창 -->
   <div id="layerEditModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: none; z-index: 9999; flex-direction: column; justify-content: center; align-items: center; gap: 16px;">
-    <div style="background: #2b2b2b; border: 1px solid #555; border-radius: 8px; padding: 24px; width: 340px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px;">
-      <span style="font-size: 15px; font-weight: bold; color: #e9bd0c; text-align: center; margin-bottom: 4px;">레이어 설정</span>
+    <div style="background: #2b2b2b; border: 1px solid var(--c-panel-2); border-radius: 8px; padding: 24px; width: 340px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 15px; font-weight: bold; color: var(--c-accent-text); text-align: center; margin-bottom: 4px;">레이어 설정</span>
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa;">레이어 이름</label>
-        <input type="text" id="editLayerNameInput" style="background:#1e1e1e; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; font-size:12px;">
+        <label style="font-size:11px; color:var(--c-muted);">레이어 이름</label>
+        <input type="text" id="editLayerNameInput" style="background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:6px; border-radius:4px; font-size:12px;">
       </div>
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa; display:flex; justify-content:space-between;">밝기 <span id="layerModalBrightVal">100%</span></label>
-        <input type="range" id="layerModalBrightInput" min="20" max="200" value="100" style="accent-color:#e9bd0c;">
+        <label style="font-size:11px; color:var(--c-muted); display:flex; justify-content:space-between;">밝기 <span id="layerModalBrightVal">100%</span></label>
+        <input type="range" id="layerModalBrightInput" min="20" max="200" value="100" style="accent-color:var(--c-accent);">
       </div>
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa; display:flex; justify-content:space-between;">대비 <span id="layerModalContrastVal">100%</span></label>
-        <input type="range" id="layerModalContrastInput" min="20" max="200" value="100" style="accent-color:#e9bd0c;">
+        <label style="font-size:11px; color:var(--c-muted); display:flex; justify-content:space-between;">대비 <span id="layerModalContrastVal">100%</span></label>
+        <input type="range" id="layerModalContrastInput" min="20" max="200" value="100" style="accent-color:var(--c-accent);">
       </div>
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa; display:flex; justify-content:space-between;">채도 <span id="layerModalSaturateVal">100%</span></label>
-        <input type="range" id="layerModalSaturateInput" min="0" max="300" value="100" style="accent-color:#e9bd0c;">
+        <label style="font-size:11px; color:var(--c-muted); display:flex; justify-content:space-between;">채도 <span id="layerModalSaturateVal">100%</span></label>
+        <input type="range" id="layerModalSaturateInput" min="0" max="300" value="100" style="accent-color:var(--c-accent);">
       </div>
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa; display:flex; justify-content:space-between;">투명도 <span id="layerModalOpacityVal">100%</span></label>
-        <input type="range" id="layerModalOpacityInput" min="0" max="100" value="100" style="accent-color:#e9bd0c;">
+        <label style="font-size:11px; color:var(--c-muted); display:flex; justify-content:space-between;">투명도 <span id="layerModalOpacityVal">100%</span></label>
+        <input type="range" id="layerModalOpacityInput" min="0" max="100" value="100" style="accent-color:var(--c-accent);">
       </div>
+      <div class="panel-group" style="display:flex; flex-direction:row; align-items:center; gap:8px;">
+        <label style="font-size:11px; color:var(--c-muted);">블렌드 모드</label>
+        <select id="pmLayerBlendSelect" style="flex:1; background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:4px; border-radius:4px; font-size:12px;"></select>
+      </div>
+      <label style="font-size:11px; color:var(--c-text); display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="pmLayerAlphaLock"> 알파 잠금 (칠해진 픽셀 위에만 그리기)
+      </label>
+      <div id="pmLayerLinkInfo" style="display:none; font-size:11px; color:#4fc3f7;"><i class="pm-i" data-pm-icon="link" data-size="11"></i> 다른 프레임과 링크된 레이어예요. 상단 '링크 해제'로 풀 수 있어요.</div>
+      <button id="pmMergeDownBtn" style="background:var(--c-panel-2); color:var(--c-strong); border:1px solid var(--c-line); padding:7px; border-radius:4px; cursor:pointer; font-size:12px;">아래 레이어와 병합</button>
       <div style="display: flex; gap: 8px; margin-top: 10px;">
-        <button id="closeLayerEditModal" style="flex:1; background:#555; color:#fff; border:none; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
-        <button id="saveLayerEditModal" style="flex:1; background:#0e639c; color:#fff; border:none; padding:8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;">저장</button>
+        <button id="closeLayerEditModal" style="flex:1; background:var(--c-panel-2); color:var(--c-strong); border:none; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
+        <button id="saveLayerEditModal" style="flex:1; background:#0e639c; color:var(--c-strong); border:none; padding:8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;">저장</button>
       </div>
     </div>
   </div>
 
   <!-- 로고 클릭 시: 저장하지 않은 변경사항 확인 모달 -->
   <div id="leaveModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: none; z-index: 10000; justify-content: center; align-items: center;">
-    <div style="background: #2b2b2b; border: 1px solid #555; border-radius: 8px; padding: 24px; width: 360px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px;">
-      <span style="font-size: 15px; font-weight: bold; color: #e9bd0c; text-align: center;">저장하시겠습니까?</span>
-      <p style="font-size: 12px; line-height: 1.6; color: #ccc; text-align: center;">저장하지 않은 변경사항이 있어요.<br>저장하지 않고 나가면 작업 내용이 사라집니다.</p>
+    <div style="background: #2b2b2b; border: 1px solid var(--c-panel-2); border-radius: 8px; padding: 24px; width: 360px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 15px; font-weight: bold; color: var(--c-accent-text); text-align: center;">저장하시겠습니까?</span>
+      <p style="font-size: 12px; line-height: 1.6; color: var(--c-text); text-align: center;">저장하지 않은 변경사항이 있어요.<br>저장하지 않고 나가면 작업 내용이 사라집니다.</p>
       <div style="display: flex; gap: 8px; margin-top: 6px;">
-        <button id="leaveCancelBtn" style="flex:1; background:#555; color:#fff; border:none; padding:9px 4px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
-        <button id="leaveDiscardBtn" style="flex:1; background:#d9534f; color:#fff; border:none; padding:9px 4px; border-radius:4px; cursor:pointer; font-size:12px;">저장 안 함</button>
-        <button id="leaveSaveBtn" style="flex:1.2; background:#e9bd0c; color:#111; border:none; padding:9px 4px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;">저장하기</button>
+        <button id="leaveCancelBtn" style="flex:1; background:var(--c-panel-2); color:var(--c-strong); border:none; padding:9px 4px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
+        <button id="leaveDiscardBtn" style="flex:1; background:#d9534f; color:var(--c-strong); border:none; padding:9px 4px; border-radius:4px; cursor:pointer; font-size:12px;">저장 안 함</button>
+        <button id="leaveSaveBtn" style="flex:1.2; background:var(--c-accent); color:var(--c-accent-ink); border:none; padding:9px 4px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:12px;">저장하기</button>
       </div>
     </div>
   </div>
@@ -486,8 +613,8 @@
     top: 140px;
     right: 320px;
     width: 180px;
-    background: #1a1a1a;
-    border: 2px solid #444;
+    background: var(--c-deep);
+    border: 2px solid var(--c-panel-2);
     border-radius: 8px;
     padding: 8px;
     z-index: 900;
@@ -495,10 +622,15 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    transition: top 0.3s ease, right 0.3s ease;
+    transition: none;
   ">
     <div id="paletteHandle" style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px; cursor: move; user-select: none;">
-      <span style="font-size: 10px; font-weight: bold; color: #e9bd0c; text-transform: uppercase; letter-spacing: 0.5px;">팔레트</span>
+      <span style="font-size: 10px; font-weight: bold; color: var(--c-accent-text); text-transform: uppercase; letter-spacing: 0.5px;">팔레트</span>
+      <span style="font-size: 9px; color: var(--c-muted);">⠿</span>
+    </div>
+    <div class="pm-pal-tabs">
+      <button class="pm-pal-tab active" data-tab="used">사용 중</button>
+      <button class="pm-pal-tab" data-tab="mine">팔레트</button>
     </div>
     <div id="paletteGrid" style="
       display: grid;
@@ -510,10 +642,29 @@
       overflow-y: auto;
       overflow-x: hidden;
       padding: 4px;
-      background: #222;
+      background: var(--c-deep);
       border-radius: 4px;
-      border: 1px solid #333;
+      border: 1px solid var(--c-panel);
     "></div>
+    <div id="pmUsedRow" class="pm-used-row">
+      <button class="pm-mini pm-ic-btn" id="pmColorCleanupBtn" title="거의 같아 보이는 색을 하나로 합치기 (전/후 비교 · 강도 조절)"><i class="pm-i" data-pm-icon="palette" data-size="11"></i> 색 정리</button>
+      <button class="pm-mini pm-ic-btn" id="pmPalFromUsed2" title="지금 쓰고 있는 색들로 새 팔레트 만들기"><i class="pm-i" data-pm-icon="plus" data-size="11"></i> 새 팔레트로</button>
+    </div>
+    <div id="pmPaletteMine" style="display:none; flex-direction:column; gap:6px;">
+      <select id="pmPaletteSelect" title="팔레트 선택"></select>
+      <div id="pmPaletteGrid"></div>
+      <div class="pm-pal-btns">
+        <button class="pm-mini" id="pmPalAddColor" title="현재 주 색 추가">+ 색</button>
+        <button class="pm-mini" id="pmPalAddRamp" title="10단계 램프 추가">+ 램프</button>
+        <button class="pm-mini" id="pmPalNew" title="빈 팔레트 새로 만들기">새로</button>
+        <button class="pm-mini" id="pmPalFromUsed" title="사용 중인 색으로 팔레트 만들기">사용색</button>
+        <button class="pm-mini" id="pmPalImport" title=".hex .gpl .txt .pal 파일 불러오기 (Lospec 등)">불러오기</button>
+        <button class="pm-mini" id="pmPalExport" title=".hex 파일로 저장">내보내기</button>
+        <button class="pm-mini pm-danger" id="pmPalDelete" title="이 팔레트 삭제">삭제</button>
+      </div>
+      <span style="font-size:9px; color:var(--c-muted); line-height:1.4;">클릭 주 색 · 우클릭 보조 색 · Alt+클릭 삭제</span>
+      <input type="file" id="pmPalFile" accept=".hex,.gpl,.txt,.pal" style="display:none;">
+    </div>
   </div>
 
   <button id="pasteClipboardBtn" title="클립보드 이미지 붙여넣기" style="
@@ -522,8 +673,8 @@
     right: 110px;
     width: 140px;
     height: 40px;
-    background-color: #383838;
-    border: 2px solid #555;
+    background-color: var(--c-panel);
+    border: 2px solid var(--c-panel-2);
     border-radius: 20px;
     color: #b3b2b2;
     font-size: 18px;
@@ -540,27 +691,27 @@
   <!-- 작품 저장 및 갤러리 등록 모달 창 -->
   <!-- 작품 저장 및 갤러리 등록 모달 창 -->
   <div id="artSaveModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: none; z-index: 9999; flex-direction: column; justify-content: center; align-items: center; gap: 16px;">
-    <div style="background: #2b2b2b; border: 1px solid #555; border-radius: 8px; padding: 24px; width: 380px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px;">
-      <span style="font-size: 15px; font-weight: bold; color: #e9bd0c; text-align: center; margin-bottom: 2px;">내 갤러리에 작품 저장</span>
+    <div style="background: #2b2b2b; border: 1px solid var(--c-panel-2); border-radius: 8px; padding: 24px; width: 380px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 15px; font-weight: bold; color: var(--c-accent-text); text-align: center; margin-bottom: 2px;">내 갤러리에 작품 저장</span>
       
       <!-- 미리보기 재생 박스 -->
-      <div id="saveModalCanvasWrapper" style="position: relative; width: 100%; height: 180px; background-color: #777; border-radius: 6px; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 1px solid #444;">
+      <div id="saveModalCanvasWrapper" style="position: relative; width: 100%; height: 180px; background-color: #777; border-radius: 6px; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 1px solid var(--c-panel-2);">
         <canvas id="saveModalCanvas" style="image-rendering: pixelated; max-width: 100%; max-height: 100%;"></canvas>
       </div>
 
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa;">작품 제목</label>
-        <input type="text" id="saveModalTitleInput" class="info-input" style="background:#1e1e1e; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; font-size:12px;">
+        <label style="font-size:11px; color:var(--c-muted);">작품 제목</label>
+        <input type="text" id="saveModalTitleInput" class="info-input" style="background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:6px; border-radius:4px; font-size:12px;">
       </div>
 
       <div class="panel-group" style="display:flex; flex-direction:column; gap:6px;">
-        <label style="font-size:11px; color:#aaa;">내용 (작성자 또는 설명)</label>
-        <input type="text" id="saveModalDescInput" class="info-input" style="background:#1e1e1e; border:1px solid #555; color:#fff; padding:6px; border-radius:4px; font-size:12px;" value="내 작품">
+        <label style="font-size:11px; color:var(--c-muted);">내용 (작성자 또는 설명)</label>
+        <input type="text" id="saveModalDescInput" class="info-input" style="background:var(--c-deep); border:1px solid var(--c-panel-2); color:var(--c-strong); padding:6px; border-radius:4px; font-size:12px;" value="내 작품">
       </div>
 
       <!-- 상황에 따라 동적으로 버튼이 바뀜 (새로 저장하기 / 덮어쓰기) -->
       <div id="saveModalBtnContainer" style="display: flex; gap: 8px; margin-top: 10px;">
-        <button id="closeArtSaveModal" style="flex:1; background:#555; color:#fff; border:none; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
+        <button id="closeArtSaveModal" style="flex:1; background:var(--c-panel-2); color:var(--c-strong); border:none; padding:8px; border-radius:4px; cursor:pointer; font-size:12px;">취소</button>
         <!-- 동적 저장 버튼들이 여기에 꽂힘 -->
       </div>
     </div>
@@ -568,7 +719,9 @@
 
   <!-- 로컬 갤러리 저장소 (이 컴퓨터의 브라우저에 저장) -->
   <script src="../gallery-store.js"></script>
+  <script src="./canvas-pro.js"></script>
   <script src="./canvas.js"></script>
+  <script src="./canvas-help.js"></script>
 
 
 </body>
