@@ -316,7 +316,7 @@ let gridWidth = 16;
     });
 
     goGalleryBtn.addEventListener('click', () => {
-      window.open('../index.html', '_blank');
+      window.open('../mypage.html', '_blank');
     });
 
     openNewWindowBtn.addEventListener('click', () => {
@@ -585,7 +585,7 @@ let gridWidth = 16;
     // "저장하지 않은 변경사항"이 있는지 판단한다. (undo로 원상복구하면 변경 없음으로 처리됨)
     let savedSignature = null;
     let leaveAfterSave = false;
-    const HOME_URL = '../index.html';
+    const HOME_URL = '../mypage.html';
 
     function computeStateSignature() {
       const parts = [gridWidth, gridHeight, frames.length];

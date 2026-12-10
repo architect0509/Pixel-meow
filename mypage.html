@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e11">
+<title>마이페이지 — Pixel-meow</title>
+<link rel="icon" href="./Asset/IconFit.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e11;--panel:#17171b;--card:#1a1a1f;--raise:#232328;--hover:#2b2b31;--line:#2a2a30;--line2:#36363d;--text:#ececee;--muted:#9b9ba3;--dim:#6b6b73;--accent:#e9bd0c;--accent-dim:rgba(233,189,12,.15);--ink:#1a1500;--red:#e5484d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font:13.5px/1.5 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;background:rgba(14,14,17,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .lg{display:flex;align-items:center;gap:9px;white-space:nowrap}.top .lg img{width:24px;height:24px;image-rendering:pixelated}
+.top .lg span{font:10px "Press Start 2P",monospace;letter-spacing:.04em;color:var(--accent)}
+.top .sp{flex:1}
+.tb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:12.5px;white-space:nowrap}
+.tb:hover{border-color:var(--muted)}.tb.ic{padding:0 8px}
+main{width:min(1180px,100% - 32px);margin:0 auto;padding:28px 0 90px}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd .appic{width:52px;height:52px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none}.hd .appic img{width:34px;height:34px;image-rendering:pixelated}
+.hd h1{margin:0;font-size:21px;letter-spacing:-.01em}.hd p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.hd .tt{flex:1;min-width:180px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);font-size:13px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--muted);background:var(--raise)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:var(--ink)}.btn.acc:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.dg:hover{border-color:var(--red);color:#ff8a8d}
+.btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.bar{display:flex;align-items:center;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.q{flex:1 1 300px;max-width:400px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--muted)}
+.q:focus-within{border-color:var(--accent)}.q input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text)}
+select.sel{height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:12.5px;font-weight:600}
+.stor{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:11.5px;white-space:nowrap}
+.stor i{display:block;width:110px;height:4px;border-radius:4px;background:var(--line2);overflow:hidden}.stor i b{display:block;height:100%;background:var(--accent);width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.newc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:200px;border:1.5px dashed var(--line2);border-radius:12px;color:var(--muted);transition:border-color .15s,color .15s,background .15s;text-align:center;padding:16px}
+.newc:hover{border-color:var(--accent);color:var(--text);background:rgba(233,189,12,.04)}
+.newc .plus{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2)}
+.newc:hover .plus{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.newc b{font-size:13.5px;color:var(--text)}.newc small{font-size:11.5px}
+.card{position:relative;display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--line);background:var(--card);overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:var(--line2)}
+.card.picked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.th{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:repeating-conic-gradient(#202026 0 25%,#18181c 0 50%) 0 0/14px 14px}
+.th img{width:72%;height:80%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.th .fr{position:absolute;left:8px;bottom:8px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.6);font:8px "Press Start 2P",monospace;color:#ffe680;line-height:16px}
+.ck{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.4);display:none;place-items:center;z-index:2}
+.selmode .ck{display:grid}.card.picked .ck{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.ck svg{width:14px;height:14px;stroke-width:3;opacity:0}.card.picked .ck svg{opacity:1}
+.bd{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.nm b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt.d{color:var(--dim)}
+.cbtns{display:flex;gap:5px;margin-top:8px}
+.cbtns .edit{flex:1;height:28px;border-radius:8px;background:var(--accent);color:var(--ink);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px}
+.cbtns .edit:hover{filter:brightness(1.06)}
+.cbtns .sq{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted)}
+.cbtns .sq:hover{color:var(--text);border-color:var(--muted)}
+.selmode .cbtns{pointer-events:none;opacity:.4}
+.menu{position:fixed;z-index:60;min-width:190px;padding:5px;border-radius:11px;background:#2a2a2f;border:1px solid var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.55);display:none}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:7px;text-align:left;font-size:13px}
+.menu button:hover{background:var(--hover)}.menu button.dg{color:#ff8a8d}.menu hr{border:0;border-top:1px solid var(--line2);margin:4px 6px}
+.emptyst{grid-column:1/-1;text-align:center;padding:60px 20px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted)}
+.emptyst h2{margin:0 0 6px;color:var(--text);font-size:17px}.emptyst p{margin:0}
+.skel{border-radius:12px;background:linear-gradient(90deg,#17171b 0,#202026 50%,#17171b 100%) 0 0/200% 100%;animation:sk 1.2s linear infinite;min-height:200px}
+@keyframes sk{to{background-position:-200% 0}}
+.selbar{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120%);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;background:#2a2a2f;border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.55);transition:transform .2s;white-space:nowrap;max-width:calc(100vw - 20px);overflow:auto;visibility:hidden}
+.selbar.on{transform:translate(-50%,0);visibility:visible}.selbar b{margin-right:6px;font-size:13px}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px}.modal.on{display:grid}
+.dlg{width:min(420px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.dlg h2{margin:0 0 4px;font-size:17px}.dlg p.s{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+.dlg label.f{display:block;margin:12px 0 6px;color:var(--muted);font-size:12px;font-weight:600}
+.inp{width:100%;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:#121215;outline:0}
+.inp:focus{border-color:var(--accent)}
+.ft{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:#f4f4f5;color:#111;padding:9px 16px;border-radius:99px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:120;max-width:calc(100vw - 24px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){
+  main{width:calc(100% - 20px);padding-top:18px}
+  .top{padding:0 10px}.top .lb{display:none}
+  .hd .acts{width:100%}.hd .acts .btn{flex:1 1 auto;padding:0 10px}.hd .acts .btn .lb{display:none}.hd .acts .btn.acc .lb{display:inline}
+  .q{max-width:none;flex-basis:100%}.stor{margin-left:0;width:100%;justify-content:flex-end}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="lg" href="index.html" title="Pixel-meow 첫 화면"><img src="./Asset/IconFit.png" alt=""><span>PIXEL-MEOW</span></a>
+  <span class="sp"></span>
+  <button class="tb ic" id="bFull" title="전체 화면"><i data-i="max"></i></button>
+  <a class="tb" href="index.html" title="Pixel-meow 첫 화면"><i data-i="home"></i><span class="lb">홈</span></a>
+  <a class="tb" href="./canvas/canvas.html?new=1" data-newart title="빈 캔버스 열기"><i data-i="edit"></i><span class="lb">캔버스 열기</span></a>
+</header>
+<main>
+  <section class="hd">
+    <div class="appic"><img src="./Asset/IconFit.png" alt=""></div>
+    <div class="tt"><h1>마이페이지</h1><p id="sub">이 브라우저에 저장된 픽셀 아트</p></div>
+    <div class="acts">
+      <button class="btn" id="bImport" title="Pixel-meow 백업 파일 불러오기"><i data-i="upload"></i><span class="lb">불러오기 (백업)</span></button>
+      <button class="btn" id="bBackup" title="모든 작품을 파일 하나로 저장"><i data-i="download"></i><span class="lb">전체 백업</span></button>
+      <a class="btn acc" id="bNew" href="./canvas/canvas.html?new=1" data-newart><i data-i="plus"></i><span class="lb">새 작품</span></a>
+    </div>
+  </section>
+  <div class="bar">
+    <label class="q"><i data-i="search"></i><input id="q" type="search" placeholder="제목 · 작성자 검색 ( / )" autocomplete="off"></label>
+    <select class="sel" id="sort"><option value="upd">최근 수정순</option><option value="new">최근 만든 순</option><option value="old">오래된 순</option><option value="name">이름순</option><option value="frames">프레임 많은 순</option></select>
+    <button class="btn" id="bSel" style="height:30px;font-size:12.5px"><i data-i="square"></i>선택</button>
+    <span class="stor" id="stor" title="이 브라우저가 쓰는 저장 공간"><i><b></b></i><span>계산 중…</span></span>
+  </div>
+  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</main>
+<div class="selbar" id="selbar"><b id="selN">0개 선택</b>
+  <button class="btn" id="sAll">모두 선택</button><button class="btn" id="sMove" data-tr-pop><i data-i="folder"></i>폴더로 이동</button>
+  <button class="btn" id="sBackup"><i data-i="download"></i>백업으로 저장</button>
+  <button class="btn dg" id="sDel"><i data-i="trash"></i>삭제</button><button class="btn" id="sCancel">취소</button></div>
+<div class="menu" id="menu"></div>
+<div class="modal" id="mRen"><div class="dlg">
+  <h2>이름 · 작성자 바꾸기</h2>
+  <label class="f">제목</label><input class="inp" id="rName" maxlength="40">
+  <label class="f">작성자</label><input class="inp" id="rAuth" maxlength="20" placeholder="나">
+  <div class="ft"><button class="btn" data-close>취소</button><button class="btn acc" id="rOk">바꾸기</button></div>
+</div></div>
+<div class="modal" id="mDel"><div class="dlg">
+  <h2 id="dT">삭제할까요?</h2><p class="s">이 브라우저에서 지워지고 되돌릴 수 없어요. 필요하면 먼저 백업해 두세요.</p>
+  <div class="ft"><button class="btn" data-close>취소</button><button class="btn acc" id="dOk" style="background:var(--red);border-color:var(--red);color:#fff">삭제</button></div>
+</div></div>
+<input type="file" id="file" accept=".json,application/json" multiple hidden>
+<div id="toast"></div>
+<script src="./gallery-store.js"></script>
+<script src="./thaniya-root.js"></script>
+<script>
+'use strict';
+/* Pixel-meow 마이페이지 — 작품은 이 브라우저(IndexedDB 'pixel-meow')에 저장돼요 (gallery-store.js)
+   폴더 정리 · 통합 허브 연결은 thaniya-root.js 가 맡아요. */
+const IC={folder:"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z|M10 13h6|M13.5 10.5 16 13l-2.5 2.5",search:"M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z|m21 21-4.3-4.3",plus:"M12 5v14|M5 12h14",edit:"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z|m15 5 4 4",info:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z|M12 11v6|M12 7.5v.01",type:"M4 7V4h16v3|M9 20h6|M12 4v16",more:"M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z|M19 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z|M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z",upload:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M17 8l-5-5-5 5|M12 3v12",download:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3",check:"M20 6 9 17l-5-5",home:"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",max:"M8 3H5a2 2 0 0 0-2 2v3|M21 8V5a2 2 0 0 0-2-2h-3|M16 21h3a2 2 0 0 0 2-2v-3|M3 16v3a2 2 0 0 0 2 2h3",square:"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",copy:"M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z|M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2",image:"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z|M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z|m21 15-5-5L5 21",trash:"M3 6h18|M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6|M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n].split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+function paint(r=document){$$('i[data-i]',r).forEach(el=>{el.outerHTML=ic(el.dataset.i)})}paint();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tT;function toast(m,ms=2400){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
+const G=window.pixelGallery;
+let list=null,selMode=false;const picked=new Set();
+const frames=a=>Array.isArray(a.frames)?a.frames.length:1;
+function ago(t){if(!t)return'';const d=(Date.now()-t)/1000;if(d<60)return'방금 전';if(d<3600)return Math.floor(d/60)+'분 전';if(d<86400)return Math.floor(d/3600)+'시간 전';if(d<86400*7)return Math.floor(d/86400)+'일 전';
+  const x=new Date(t);return`${x.getFullYear()}.${String(x.getMonth()+1).padStart(2,'0')}.${String(x.getDate()).padStart(2,'0')}`}
+function fmtSize(b){return b<1024?b+'B':b<1048576?Math.round(b/1024)+'KB':b<1073741824?(b/1048576).toFixed(1)+'MB':(b/1073741824).toFixed(1)+'GB'}
+function fileSafe(n){return(n||'pixel-art').replace(/[\\/:*?"<>|#&']/g,'').trim()||'pixel-art'}
+function download(href,name){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+/* 이어서 그리기: 캔버스가 ?id= 로 작품을 불러와요 */
+function resetSession(){['edit_target_art_id','edit_target_art_data','current_art_id'].forEach(k=>{try{sessionStorage.removeItem(k)}catch(e){}})}
+const editUrl=id=>'./canvas/canvas.html?id='+encodeURIComponent(id);
+function openEdit(id){resetSession();location.href=editUrl(id)}
+function view(){const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value;
+  let v=(list||[]).filter(a=>!q||(a.title||'').toLowerCase().includes(q)||(a.author||'').toLowerCase().includes(q));
+  const by={upd:(a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0),new:(a,b)=>(b.createdAt||0)-(a.createdAt||0),old:(a,b)=>(a.createdAt||0)-(b.createdAt||0),
+    name:(a,b)=>(a.title||'').localeCompare(b.title||'','ko'),frames:(a,b)=>frames(b)-frames(a)}[so];
+  return v.sort(by)}
+function render(){
+  const g=$('#grid');if(!list)return;const v=view(),q=$('#q').value.trim();
+  const anim=list.filter(a=>frames(a)>1).length;
+  $('#sub').textContent=`이 브라우저에 저장된 픽셀 아트 ${list.length}개${anim?` · 애니메이션 ${anim}개`:''}`;
+  document.body.classList.toggle('selmode',selMode);$('#bSel').classList.toggle('on',selMode);
+  let h=q?'':`<a class="newc" href="./canvas/canvas.html?new=1" data-newart><span class="plus">${ic('plus')}</span><b>새 작품</b><small>빈 캔버스에서 시작해요</small></a>`;
+  if(!list.length)h+=`<div class="emptyst"><h2>아직 저장된 작품이 없어요</h2><p>첫 번째 픽셀 아트를 그리고 캔버스에서 「저장」을 눌러 보세요.</p></div>`;
+  else if(!v.length)h+=`<div class="emptyst"><h2>찾는 작품이 없어요</h2><p>다른 낱말로 찾아보세요.</p></div>`;
+  h+=v.map(a=>`<article class="card${picked.has(a.id)?' picked':''}" data-id="${esc(a.id)}">
+    <div class="th" data-a="open" title="${selMode?'선택':'이어서 그리기'}"><span class="ck">${ic('check')}</span>
+      ${a.preview?`<img src="${esc(a.preview)}" alt="" loading="lazy">`:''}${frames(a)>1?`<span class="fr" title="${frames(a)}프레임 애니메이션">${frames(a)}F</span>`:''}</div>
+    <div class="bd"><div class="nm"><b title="${esc(a.title||'제목 없음')}">${esc(a.title||'제목 없음')}</b></div>
+      <div class="mt">${a.width&&a.height?`${a.width}×${a.height}`:'크기 정보 없음'}${frames(a)>1?` · ${frames(a)}프레임`:''} · by ${esc(a.author||'나')}</div>
+      <div class="mt d">${ago(a.updatedAt||a.createdAt)} 수정</div>
+      <div class="cbtns"><a class="edit" href="${editUrl(a.id)}" data-a="edit">${ic('edit')}편집</a>
+        <a class="sq" href="./detail.html?id=${encodeURIComponent(a.id)}" title="자세히 보기">${ic('info')}</a><button class="sq" data-a="more" title="더 보기">${ic('more')}</button></div></div></article>`).join('');
+  g.innerHTML=h;updSel();
+}
+async function load(){
+  try{list=await G.list()}catch(e){console.error(e);list=[];toast('작품을 불러오지 못했어요: '+e.message)}
+  render();storage();if(window.ThaniyaRoot)ThaniyaRoot.refresh()}
+async function storage(){try{const e=await navigator.storage.estimate();const u=e.usage||0,q=e.quota||0;
+  $('#stor span').textContent=`${fmtSize(u)} / 약 ${fmtSize(q)}`;$('#stor b').style.width=Math.min(100,Math.max(2,u/q*100))+'%'}catch(e){$('#stor').hidden=true}}
+/* 카드 */
+let menuId=null;
+document.addEventListener('click',e=>{if(e.target.closest('[data-newart]'))resetSession()},true);
+$('#grid').addEventListener('click',e=>{const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id,a=e.target.closest('[data-a]');
+  if(selMode){e.preventDefault();picked.has(id)?picked.delete(id):picked.add(id);card.classList.toggle('picked',picked.has(id));updSel();return}
+  if(!a)return;
+  if(a.dataset.a==='open'||a.dataset.a==='edit'){e.preventDefault();openEdit(id);return}
+  if(a.dataset.a==='more'){e.stopPropagation();openMenu(id,a)}});
+function openMenu(id,btn){menuId=id;const m=$('#menu');m.innerHTML=`<button data-m="edit">${ic('edit')}이어서 그리기</button><button data-m="info">${ic('info')}자세히 보기</button><button data-m="ren">${ic('type')}이름 · 작성자 바꾸기</button>
+  <button data-m="mv" data-tr-pop>${ic('folder')}폴더로 이동</button><button data-m="dup">${ic('copy')}복제</button><button data-m="png">${ic('image')}PNG로 저장</button><hr><button data-m="del" class="dg">${ic('trash')}삭제</button>`;
+  m.classList.add('open');const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';m.style.top=(r.bottom+6+h>innerHeight?r.top-h-6:r.bottom+6)+'px'}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,[data-a="more"]'))$('#menu').classList.remove('open')});
+$('#menu').addEventListener('click',async e=>{const b=e.target.closest('button[data-m]');if(!b)return;$('#menu').classList.remove('open');const id=menuId,a=list.find(x=>x.id===id);if(!a)return;
+  const m=b.dataset.m;
+  if(m==='edit')openEdit(id);
+  if(m==='info')location.href='./detail.html?id='+encodeURIComponent(id);
+  if(m==='ren')openRen(id);
+  if(m==='mv'&&window.ThaniyaRoot){const c=$(`.card[data-id="${CSS.escape(id)}"]`);ThaniyaRoot.pickFolder(c||b,{current:ThaniyaRoot.folderOf(id)}).then(f=>{if(f!==undefined)ThaniyaRoot.moveItems([id],f)})}
+  if(m==='dup'){const {id:_,createdAt,updatedAt,...rest}=a;const nid=await G.add({...rest,title:(a.title||'제목 없음')+' 복사본'});
+    if(window.ThaniyaRoot)ThaniyaRoot.setPending('pixel',ThaniyaRoot.folderOf(id));toast('복제했어요');load()}
+  if(m==='png'){if(a.preview)download(a.preview,fileSafe(a.title)+'.png');else toast('저장된 미리보기가 없어요')}
+  if(m==='del')askDel([id])});
+/* 이름 바꾸기 */
+let renId=null;function openRen(id){renId=id;const a=list.find(x=>x.id===id);$('#rName').value=a.title||'';$('#rAuth').value=a.author||'';openModal('#mRen');setTimeout(()=>{$('#rName').focus();$('#rName').select()},30)}
+$('#rOk').onclick=async()=>{const t=$('#rName').value.trim();if(!t){$('#rName').focus();return}
+  try{await G.update(renId,{title:t,author:$('#rAuth').value.trim()})}catch(e){toast('바꾸지 못했어요: '+e.message);return}closeModals();toast('바꿨어요');load()};
+['#rName','#rAuth'].forEach(s=>$(s).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#rOk').click()});
+/* 삭제 */
+let delIds=[];function askDel(ids){delIds=ids;const one=ids.length===1&&list.find(x=>x.id===ids[0]);
+  $('#dT').textContent=one?`"${one.title||'제목 없음'}"을(를) 삭제할까요?`:`${ids.length}개 작품을 삭제할까요?`;openModal('#mDel')}
+$('#dOk').onclick=async()=>{for(const id of delIds){try{await G.remove(id)}catch(e){}picked.delete(id)}closeModals();toast(`${delIds.length}개를 삭제했어요`);if(selMode&&!picked.size)selMode=false;load()};
+/* 선택 모드 */
+$('#bSel').onclick=()=>{selMode=!selMode;if(!selMode)picked.clear();render()};
+$('#sCancel').onclick=()=>{selMode=false;picked.clear();render()};
+$('#sAll').onclick=()=>{const v=view().filter(a=>!window.ThaniyaRoot||ThaniyaRoot.isVisible(a.id));const all=v.length&&v.every(a=>picked.has(a.id));v.forEach(a=>all?picked.delete(a.id):picked.add(a.id));render()};
+$('#sDel').onclick=()=>{if(picked.size)askDel([...picked])};
+$('#sBackup').onclick=()=>{if(picked.size)backup([...picked])};
+$('#sMove').onclick=e=>{if(!picked.size||!window.ThaniyaRoot)return;ThaniyaRoot.pickFolder(e.currentTarget).then(f=>{if(f===undefined)return;ThaniyaRoot.moveItems([...picked],f).then(()=>{selMode=false;picked.clear();render()})})};
+function updSel(){$('#selbar').classList.toggle('on',selMode);$('#selN').textContent=`${picked.size}개 선택`;['#sDel','#sBackup','#sMove'].forEach(s=>$(s).disabled=!picked.size)}
+/* 백업 · 불러오기 */
+function backup(ids){const arts=ids?list.filter(a=>ids.includes(a.id)):list;if(!arts.length){toast('백업할 작품이 없어요');return}
+  const t=new Date(),ds=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
+  const u=URL.createObjectURL(new Blob([JSON.stringify({app:'pixel-meow-backup',v:1,created:Date.now(),arts})],{type:'application/json'}));
+  download(u,`pixel-meow-backup-${ds}.json`);setTimeout(()=>URL.revokeObjectURL(u),4000);toast(`작품 ${arts.length}개를 백업 파일로 저장했어요`)}
+$('#bBackup').onclick=()=>backup();
+$('#bImport').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;
+  if(window.ThaniyaRoot)ThaniyaRoot.setPending('pixel',ThaniyaRoot.current());
+  for(const f of fs){try{const j=JSON.parse(await f.text());
+      const arts=j&&j.app==='pixel-meow-backup'?j.arts:Array.isArray(j)?j:(j&&j.preview?[j]:null);
+      if(!arts){toast(`${f.name}: 이 형식은 불러올 수 없어요`);continue}
+      for(const a of arts){if(!a||!a.preview)continue;const {id,createdAt,updatedAt,...rest}=a;await G.add(rest);n++}
+    }catch(err){toast(`${f.name}: 파일을 읽지 못했어요`)}}
+  if(n){toast(`작품 ${n}개를 불러왔어요`);load()}};
+/* 공통 */
+function openModal(s){$(s).classList.add('on')}function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeModals()}));
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeModals();$('#menu').classList.remove('open');if(selMode){selMode=false;picked.clear();render()}}
+  if(e.key==='/'&&!e.target.closest('input')){e.preventDefault();$('#q').focus()}});
+$('#q').oninput=render;$('#sort').onchange=()=>{try{localStorage.setItem('pixel-meow.sort',$('#sort').value)}catch(e){}render()};
+try{const so=localStorage.getItem('pixel-meow.sort');if(so)$('#sort').value=so}catch(e){}
+$('#bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+addEventListener('pageshow',e=>{if(e.persisted)load()});
+/* Thaniya 루트: 폴더로 작품 정리 · 통합 허브와 연결 (thaniya-root.js) */
+if(window.ThaniyaRoot)ThaniyaRoot.mount({app:'pixel',grid:'#grid',card:'.card[data-id]',idOf:c=>c.dataset.id,search:'#q',mvHost:'.th',tagHost:'.bd',
+  newButtons:'[data-newart]',
+  items:()=>list?list.map(a=>({id:a.id,title:a.title||'제목 없음',sub:`${a.width||'?'}×${a.height||'?'}${frames(a)>1?` · ${frames(a)}프레임`:''}`,thumb:a.preview,created:a.createdAt,updated:a.updatedAt||a.createdAt})):null,
+  selected:()=>selMode?[...picked]:null,
+  menu:(id,pt)=>{if(!selMode)openMenu(id,pt)},
+  open:id=>openEdit(id),
+  onNew:()=>{resetSession();location.href='./canvas/canvas.html?new=1'}});
+load();
+</script>
+</body>
+</html>
